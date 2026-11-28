@@ -1,54 +1,193 @@
+% xiimemoir-test.tex -- shows each feature of xiimemoir.cls as the
+% commands typed (verbatim) followed by what they produce.
+%
+% Build:  pdflatex, pdflatex, makeindex xiimemoir-test.idx, pdflatex
 \documentclass[11pt,oneside]{xiimemoir}
 \makeindex
-\title{A Dozenal Test Document}
+
+% Two display environments for this document only.
+%   demo     the commands, and below them the result, in one box
+%   rundemo  the commands in a box; the result is then run in the document
+%            itself (for floats, footnotes, the bibliography)
+\lstdefinestyle{demo}{language=[LaTeX]TeX, basicstyle=\ttfamily\small,
+  columns=fullflexible, keepspaces=true, breaklines=true}
+\newtcblisting{demo}{xiibox, colbacklower=white,
+  listing file={\jobname.demo}, listing options={style=demo}}
+\newtcblisting{rundemo}{xiibox, listing only,
+  listing file={\jobname.demo}, listing options={style=demo},
+  after={\par\smallskip\input{\jobname.demo}\par}}
+%   runfirst as rundemo, but the result comes first and the box after it
+%            (for \chapter, which starts a new page)
+\newtcblisting{runfirst}{xiibox, listing only,
+  listing file={\jobname.demo}, listing options={style=demo},
+  before={\input{\jobname.demo}\par}}
+
+\title{The \texttt{xiimemoir} Class: A Test Document}
 \author{}
 \date{\today}
+
 \begin{document}
 \frontmatter
 \maketitle
 \tableofcontents*
-\chapter{Preface}
-A page with a roman number.\index{preface}
-\mainmatter
-\setcounter{chapter}{9}
-\chapter{Ten}\label{ch}
-\setcounter{page}{22}
-\section{Digits}\index{digits}
-Text \X\E, \textbf{bold 9\X\E}, \textit{italic \X\E}, math
-$x^{\X\E}_{\E\X}$ and $2^{2^\X}$. Typed numbers: \dozenal{1728},
-\dozenal{143}, \dozenal{-23}.  Sheet \thesheetsequence\ of \thelastsheet;
-page \thepage\ of \thelastpage.\footnote{A footnote.}
 
-\setcounter{theorem}{9}\setcounter{equation}{9}
-\begin{theorem}[Euclid]\label{th} There are infinitely many primes. \end{theorem}
+\chapter{About this document}
+Each box shows the commands exactly as typed. The result follows, either
+in the lower part of the box or directly below it. Counters are set to
+nine or ten beforehand wherever that is needed to make the digits ten and
+eleven appear. This page has a roman number, which is left alone.%
+\index{roman page numbers}
+
+\mainmatter
+
+\begin{runfirst}
+\setcounter{chapter}{9}
+\chapter{Counters}\label{ch:counters}
+\end{runfirst}
+
+\section{The digits}\index{digits}
+
+\begin{demo}
+Text \X\E, \textbf{bold 9\X\E}, \textit{italic 9\X\E},
+\textsl{slanted 9\X\E}, \textsf{sans 9\X\E}.
+
+Math: $x^{\X\E}_{\E\X}$, $2^{2^\X}$, $\X\E + 1 = 100$.
+\end{demo}
+
+\section{Typed numbers}
+
+\begin{demo}
+\dozenal{1728}, \dozenal{143}, \dozenal{-23}, \dozenal{12*12-1}.
+
+\dozenalpage{22} and \dozenalpage{iv}.
+\end{demo}
+
+\section{Pages and sheets}
+The page counter is set to twenty-two here. \TeX\ reads this before the
+previous page is finished, so that page already carries the new number.
+
+\begin{rundemo}
+\setcounter{page}{22}
+\end{rundemo}
+
+\begin{demo}
+This is page \thepage\ of \thelastpage,
+sheet \thesheetsequence\ of \thelastsheet.
+\end{demo}
+
+\section{Footnotes}
+
+\begin{rundemo}
+\setcounter{footnote}{9}
+A footnote.\footnote{The tenth.} Another.\footnote{The eleventh.}
+\end{rundemo}
+
+\section{Theorems}
+
+\begin{demo}
+\setcounter{theorem}{9}
+\begin{theorem}[Euclid]\label{th:primes}
+There are infinitely many primes.
+\end{theorem}
 \begin{proof} Standard. \end{proof}
 \begin{definition} A dozen is $10$. \end{definition}
-\begin{equation}\label{eq} 10^2 = 100 \end{equation}
+\begin{lemma} $\X + 2 = 10$. \end{lemma}
+\end{demo}
 
+\section{Equations}
+
+\begin{demo}
+\setcounter{equation}{9}
+\begin{equation}\label{eq:square} 10^2 = 100 \end{equation}
+\begin{align}
+  \X + 1 &= \E \\
+  \E + 1 &= 10
+\end{align}
+\end{demo}
+
+\section{Lists}
+
+\begin{demo}
+\begin{enumerate}
+  \setcounter{enumi}{8}
+  \item nine \item ten \item eleven \item twelve
+\end{enumerate}
+\end{demo}
+
+\section{Code}
+The numbers inside a listing are code and stay as typed; only the line
+numbers are counters.
+
+\begin{rundemo}
 \begin{code}[language=Python, firstnumber=9]
 def doz(n):
     return n // 12, n % 12
 
 print(doz(143))
 \end{code}
+\end{rundemo}
 
+\section{Boxes}
+
+\begin{demo}
 \begin{notebox}[Note]
-See Theorem~\ref{th}, equation~\eqref{eq}, Chapter~\ref{ch},
-Figure~\ref{fig} on page~\pageref{fig}, and \cite{k}.
+A titled box in the house style.
 \end{notebox}
+\end{demo}
 
+\section{Figures}
+
+\begin{rundemo}
 \setcounter{figure}{10}
-\begin{figure}[h]\centering\rule{3cm}{1cm}\caption{A figure}\label{fig}\end{figure}
+\begin{figure}[h]
+  \centering\rule{3cm}{1cm}
+  \caption{A figure}\label{fig:box}
+\end{figure}
+\end{rundemo}
 
-\begin{enumerate}\setcounter{enumi}{9}\item ten \item eleven \item twelve\end{enumerate}
-\newpage
-\section{More}\index{digits}\index{range|(}
-Text.
-\newpage
-More text.\index{range|)}\index{digits}
+\section{Cross-references}\index{cross-references}
 
-\begin{thebibliography}{9}
-\bibitem{k} D. E. Knuth, \emph{The \TeX book}, 1984.
+\begin{demo}
+Chapter~\ref{ch:counters}, Theorem~\ref{th:primes},
+equation~\eqref{eq:square}, and Figure~\ref{fig:box}
+on page~\pageref{fig:box}.
+\end{demo}
+
+\section{Citations}\index{citations}
+
+\begin{demo}
+\cite{k1}, \cite{k10}, \cite{k11}, \cite{k12},
+\cite{k10,k11,k12}, \cite[p.~12]{k11}, \cite{knuth}.
+\end{demo}
+
+\section{Index entries}
+
+\begin{rundemo}
+An entry.\index{digits}\index{range|(}
+\newpage
+The next page.\index{range|)}\index{digits}
+\end{rundemo}
+
+\begin{rundemo}
+\begin{thebibliography}{99}
+\bibitem{k1} A. Author, \emph{First}, 1991.
+\bibitem{k2} A. Author, \emph{Second}, 1992.
+\bibitem{k3} A. Author, \emph{Third}, 1993.
+\bibitem{k4} A. Author, \emph{Fourth}, 1994.
+\bibitem{k5} A. Author, \emph{Fifth}, 1995.
+\bibitem{k6} A. Author, \emph{Sixth}, 1996.
+\bibitem{k7} A. Author, \emph{Seventh}, 1997.
+\bibitem{k8} A. Author, \emph{Eighth}, 1998.
+\bibitem{k9} A. Author, \emph{Ninth}, 1999.
+\bibitem{k10} A. Author, \emph{Tenth}, vol.~10, 2010.
+\bibitem{k11} A. Author, \emph{Eleventh}, vol.~11, 2011.
+\bibitem{k12} A. Author, \emph{Twelfth}, vol.~12, 2012.
+\bibitem[Knu84]{knuth} D. E. Knuth, \emph{The \TeX book}, 1984.
 \end{thebibliography}
+\end{rundemo}
+
+\begin{rundemo}
 \printindex
+\end{rundemo}
+
 \end{document}

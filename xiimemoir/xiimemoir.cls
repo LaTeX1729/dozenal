@@ -1,12 +1,13 @@
 %% xiimemoir.cls -- a dozenal (base 12) document class built on memoir
 %%
-%% PRELIMINARY VERSION 0.3
+%% PRELIMINARY VERSION 0.4
 %%
 %% Every arabic-numbered counter prints in base 12: pages, chapters,
 %% sections, equations, figures, tables, theorems, footnotes, enumerate
 %% items, listing line numbers, the index, and all cross-references.
-%% Dates, bibliography labels with their \cite numbers, and numbers typed
-%% by hand stay decimal.
+%% Bibliography labels and \cite numbers are in base 12 as well.  Dates,
+%% the contents of bibliography entries, and numbers typed by hand stay
+%% decimal.
 %%
 %% Class options (anything else is passed on to memoir):
 %%   dozenalfonts   take the digits ten and eleven from Donald P. Goodman's
@@ -25,7 +26,7 @@
 %%   \dozenalpage{<p>}   the same, but leaves roman page numbers alone
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{xiimemoir}[2026/11/27 v0.3 dozenal class based on memoir (preliminary)]
+\ProvidesClass{xiimemoir}[2026/11/27 v0.4 dozenal class based on memoir (preliminary)]
 
 \newif\ifxii@goodman
 \newif\ifxii@bare
@@ -117,10 +118,18 @@
 
 %% ====================================================================
 %% 3. Counters: every \arabic and \@arabic prints in base 12.
-%%    Exception: enumiv numbers the bibliography entries, and \cite reads
-%%    the decimal value from the .aux file, so those labels stay decimal.
 %% ====================================================================
-\def\@arabic#1{\ifx\c@enumiv#1\number#1\else\dozenal{#1}\fi}
+\def\@arabic#1{\dozenal{#1}}
+
+%% Bibliography: the numeric labels [1], [2], ... are counters, so they
+%% print in base 12 through \@arabic.  \bibitem still writes the decimal
+%% value to the .aux file; \bibcite wraps it so that \cite converts it
+%% when printing.  Non-numeric labels such as [Knu84] are left alone, and
+%% so is everything inside the entries (years, volumes, pages).
+\newcommand*\xii@citelabel[1]{\dozenalpage{#1}}
+\AddToHook{begindocument/before}{%
+  \let\xii@bibcite\bibcite
+  \def\bibcite#1#2{\xii@bibcite{#1}{\xii@citelabel{#2}}}}
 
 %% ====================================================================
 %% 4. Index: makeindex cannot parse dozenal page numbers, so arabic pages
