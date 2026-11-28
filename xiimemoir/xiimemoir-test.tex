@@ -1,0 +1,54 @@
+\documentclass[11pt,oneside]{xiimemoir}
+\makeindex
+\title{A Dozenal Test Document}
+\author{}
+\date{\today}
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents*
+\chapter{Preface}
+A page with a roman number.\index{preface}
+\mainmatter
+\setcounter{chapter}{9}
+\chapter{Ten}\label{ch}
+\setcounter{page}{22}
+\section{Digits}\index{digits}
+Text \X\E, \textbf{bold 9\X\E}, \textit{italic \X\E}, math
+$x^{\X\E}_{\E\X}$ and $2^{2^\X}$. Typed numbers: \dozenal{1728},
+\dozenal{143}, \dozenal{-23}.  Sheet \thesheetsequence\ of \thelastsheet;
+page \thepage\ of \thelastpage.\footnote{A footnote.}
+
+\setcounter{theorem}{9}\setcounter{equation}{9}
+\begin{theorem}[Euclid]\label{th} There are infinitely many primes. \end{theorem}
+\begin{proof} Standard. \end{proof}
+\begin{definition} A dozen is $10$. \end{definition}
+\begin{equation}\label{eq} 10^2 = 100 \end{equation}
+
+\begin{code}[language=Python, firstnumber=9]
+def doz(n):
+    return n // 12, n % 12
+
+print(doz(143))
+\end{code}
+
+\begin{notebox}[Note]
+See Theorem~\ref{th}, equation~\eqref{eq}, Chapter~\ref{ch},
+Figure~\ref{fig} on page~\pageref{fig}, and \cite{k}.
+\end{notebox}
+
+\setcounter{figure}{10}
+\begin{figure}[h]\centering\rule{3cm}{1cm}\caption{A figure}\label{fig}\end{figure}
+
+\begin{enumerate}\setcounter{enumi}{9}\item ten \item eleven \item twelve\end{enumerate}
+\newpage
+\section{More}\index{digits}\index{range|(}
+Text.
+\newpage
+More text.\index{range|)}\index{digits}
+
+\begin{thebibliography}{9}
+\bibitem{k} D. E. Knuth, \emph{The \TeX book}, 1984.
+\end{thebibliography}
+\printindex
+\end{document}

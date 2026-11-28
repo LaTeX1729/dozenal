@@ -1,0 +1,78 @@
+% dozenal-preamble.tex -- every arabic-numbered counter printed in base 12
+%
+% Use:   \documentclass{article}
+%        ...your packages...
+%        \input{dozenal-preamble}
+%
+% What becomes dozenal: pages, parts/chapters/sections, equations, figures,
+% tables, theorems, footnotes, enumerate items, and anything else printed
+% with \arabic -- including \ref, \pageref, \eqref and the table of
+% contents.  What stays decimal: \today and other dates, the bibliography
+% labels [1], [2], ... with their \cite numbers, and every number you type
+% yourself.
+%
+% Commands:  \X  \E             the digits ten and eleven (text or math)
+%            \dozenal{<int>}    a decimal integer expression in base 12,
+%                               e.g. \dozenal{1728} or \dozenal{\value{page}+1}
+%
+\RequirePackage{graphicx}
+\RequirePackage{accsupp}
+\makeatletter
+
+% ---------------------------------------------------------------------
+% The digits.  In math they are built from the math font's own 2 and 3 in
+% the current style, so sub- and superscripts get the real script-size
+% font instead of a scaled-down text glyph.  In text they follow the
+% surrounding font (bold in headings, etc.).  \protected makes them safe
+% in the .aux/.toc files and in \edef.  ActualText makes copy-and-paste
+% and searching give U+218A / U+218B instead of "2" / "3".
+% ---------------------------------------------------------------------
+\newcommand*\dz@acc[2]{%
+  \BeginAccSupp{method=hex,unicode,ActualText=#1}#2\EndAccSupp{}}
+\newcommand*\dz@turn[1]{\rotatebox[origin=c]{180}{#1}}
+\newcommand*\dz@mX[2]{\dz@acc{218A}{\dz@turn{$\m@th#1 2$}}}
+\newcommand*\dz@mE[2]{\dz@acc{218B}{\reflectbox{$\m@th#1 3$}}}
+\newcommand*\dz@mathX{{\mathpalette\dz@mX\relax}}
+\newcommand*\dz@mathE{{\mathpalette\dz@mE\relax}}
+\newcommand*\dz@textX{\leavevmode\dz@acc{218A}{\dz@turn{2}}}
+\newcommand*\dz@textE{\leavevmode\dz@acc{218B}{\reflectbox{3}}}
+% (the math versions are brace groups, so x^\X works without braces)
+\protected\def\X{\ifmmode\expandafter\dz@mathX\else\expandafter\dz@textX\fi}
+\protected\def\E{\ifmmode\expandafter\dz@mathE\else\expandafter\dz@textE\fi}
+\protected\def\dz@minus{\ifmmode -\else \textminus\fi}
+
+% ---------------------------------------------------------------------
+% Expandable conversion of an integer to base 12
+% ---------------------------------------------------------------------
+\newcommand*\dozenal[1]{%
+  \expandafter\dz@start\expandafter{\the\numexpr#1\relax}}
+\def\dz@start#1{%
+  \ifnum#1<\z@
+    \dz@minus\expandafter\dz@conv\expandafter{\the\numexpr-#1\relax}%
+  \else
+    \dz@conv{#1}%
+  \fi}
+\def\dz@conv#1{%
+  \ifnum#1<12
+    \dz@digit{#1}%
+  \else
+    % (#1-6)/12 is floor(#1/12), because \numexpr division rounds
+    \expandafter\dz@conv\expandafter{\the\numexpr(#1-6)/12\relax}%
+    \expandafter\dz@digit\expandafter{\the\numexpr#1-12*((#1-6)/12)\relax}%
+  \fi}
+\def\dz@digit#1{%
+  \ifcase#1 0\or1\or2\or3\or4\or5\or6\or7\or8\or9\or\X\or\E\fi}
+
+% ---------------------------------------------------------------------
+% Every \arabic and \@arabic now prints in base 12.  The one exception is
+% enumiv, the counter that numbers bibliography entries: \cite reads the
+% decimal value from the .aux file, so the labels must stay decimal too.
+% ---------------------------------------------------------------------
+\def\@arabic#1{\ifx\c@enumiv#1\number#1\else\dozenal{#1}\fi}
+
+% PDF bookmarks and page labels cannot hold the drawn digits: use X and E
+\AtBeginDocument{%
+  \@ifpackageloaded{hyperref}%
+    {\pdfstringdefDisableCommands{\def\X{X}\def\E{E}\def\dz@minus{-}}}{}}
+
+\makeatother

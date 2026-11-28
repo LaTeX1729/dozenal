@@ -1,0 +1,189 @@
+%% xiimemoir.cls -- a dozenal (base 12) document class built on memoir
+%%
+%% PRELIMINARY VERSION 0.2
+%%
+%% Every arabic-numbered counter prints in base 12: pages, chapters,
+%% sections, equations, figures, tables, theorems, footnotes, enumerate
+%% items, listing line numbers, the index, and all cross-references.
+%% Dates, bibliography labels with their \cite numbers, and numbers typed
+%% by hand stay decimal.
+%%
+%% Class options (anything else is passed on to memoir):
+%%   dozenalfonts   take the digits ten and eleven from Donald P. Goodman's
+%%                  `dozenal' package (designed glyphs in roman, bold and
+%%                  italic) instead of a rotated 2 and a reflected 3
+%%   bare           do not load the standard package set
+%%
+%% Standard package set (unless `bare'):
+%%   amsmath, ntheorem, listings, tcolorbox, hyperref
+%% with theorem, lemma, proposition, corollary, definition, example,
+%% remark and proof environments, a `code' environment, and house styles.
+%%
+%% User commands:
+%%   \X  \E              the digits ten and eleven, in text or math
+%%   \dozenal{<int>}     a decimal integer expression printed in base 12
+%%   \dozenalpage{<p>}   the same, but leaves roman page numbers alone
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesClass{xiimemoir}[2026/11/27 v0.2 dozenal class based on memoir (preliminary)]
+
+\newif\ifxii@goodman
+\newif\ifxii@bare
+\DeclareOption{dozenalfonts}{\xii@goodmantrue}
+\DeclareOption{bare}{\xii@baretrue}
+\DeclareOption*{\PassOptionsToClass{\CurrentOption}{memoir}}
+\ProcessOptions\relax
+\LoadClass{memoir}
+\RequirePackage{etoolbox}
+
+%% ====================================================================
+%% 1. The digits
+%% ====================================================================
+\ifxii@goodman
+  % Goodman's fonts.  `nocounters' because this class does the counters.
+  \RequirePackage[nocounters,typeone]{dozenal}
+  \protected\def\X{\x}
+  \protected\def\E{\e}
+\else
+  \RequirePackage{graphicx}
+  \RequirePackage{accsupp}
+  % In math the digits are built from the math font's own 2 and 3 in the
+  % current style, so scripts get the real script-size font.  In text they
+  % follow the surrounding font.  ActualText makes copy-and-paste give
+  % U+218A / U+218B instead of "2" / "3".
+  \newcommand*\xii@acc[2]{%
+    \BeginAccSupp{method=hex,unicode,ActualText=#1}#2\EndAccSupp{}}
+  \newcommand*\xii@turn[1]{\rotatebox[origin=c]{180}{#1}}
+  \newcommand*\xii@mX[2]{\xii@acc{218A}{\xii@turn{$\m@th#1 2$}}}
+  \newcommand*\xii@mE[2]{\xii@acc{218B}{\reflectbox{$\m@th#1 3$}}}
+  \newcommand*\xii@mathX{{\mathpalette\xii@mX\relax}}
+  \newcommand*\xii@mathE{{\mathpalette\xii@mE\relax}}
+  \newcommand*\xii@textX{\leavevmode\xii@acc{218A}{\xii@turn{2}}}
+  \newcommand*\xii@textE{\leavevmode\xii@acc{218B}{\reflectbox{3}}}
+  \protected\def\X{\ifmmode\expandafter\xii@mathX\else\expandafter\xii@textX\fi}
+  \protected\def\E{\ifmmode\expandafter\xii@mathE\else\expandafter\xii@textE\fi}
+\fi
+\protected\def\xii@minus{\ifmmode -\else \textminus\fi}
+
+%% ====================================================================
+%% 2. Expandable conversion to base 12
+%% ====================================================================
+\newcommand*\dozenal[1]{%
+  \expandafter\xii@start\expandafter{\the\numexpr#1\relax}}
+\def\xii@start#1{%
+  \ifnum#1<\z@
+    \xii@minus\expandafter\xii@conv\expandafter{\the\numexpr-#1\relax}%
+  \else
+    \xii@conv{#1}%
+  \fi}
+\def\xii@conv#1{%
+  \ifnum#1<12
+    \xii@digit{#1}%
+  \else
+    % (#1-6)/12 is floor(#1/12), because \numexpr division rounds
+    \expandafter\xii@conv\expandafter{\the\numexpr(#1-6)/12\relax}%
+    \expandafter\xii@digit\expandafter{\the\numexpr#1-12*((#1-6)/12)\relax}%
+  \fi}
+\def\xii@digit#1{%
+  \ifcase#1 0\or1\or2\or3\or4\or5\or6\or7\or8\or9\or\X\or\E\fi}
+
+%% ====================================================================
+%% 3. Counters: every \arabic and \@arabic prints in base 12.
+%%    Exception: enumiv numbers the bibliography entries, and \cite reads
+%%    the decimal value from the .aux file, so those labels stay decimal.
+%% ====================================================================
+\def\@arabic#1{\ifx\c@enumiv#1\number#1\else\dozenal{#1}\fi}
+
+%% ====================================================================
+%% 4. Index: makeindex cannot parse dozenal page numbers, so arabic pages
+%%    go into the .idx file in decimal and are converted when the index
+%%    is typeset.  Roman-numbered pages pass through untouched.
+%% ====================================================================
+\def\xii@arabicpage@a{\csname @arabic\endcsname \c@page}
+\def\xii@arabicpage@b{\@arabic\c@page}
+\def\xii@idxpage{%
+  \ifx\thepage\xii@arabicpage@a \number\c@page
+  \else\ifx\thepage\xii@arabicpage@b \number\c@page
+  \else \thepage \fi\fi}
+% memoir writes "\thepage" for each entry, expanded when the page ships
+% out; write "\xii@idxpage" instead, held unexpanded until then.
+\pretocmd\@@wrindexhyp{\let\xii@idxpage\relax}{}{\ClassWarning{xiimemoir}{index patch failed}}
+\patchcmd\@@wrindexhyp{\thepage}{\xii@idxpage}{}{\ClassWarning{xiimemoir}{index patch failed}}
+\patchcmd\@@wrindexhyp{\thepage}{\xii@idxpage}{}{\ClassWarning{xiimemoir}{index patch failed}}
+\patchcmd\@@wrindexhyp{\thepage}{\xii@idxpage}{}{\ClassWarning{xiimemoir}{index patch failed}}
+\patchcmd\@@wrindexhyp{\thepage}{\xii@idxpage}{}{\ClassWarning{xiimemoir}{index patch failed}}
+
+% \dozenalpage{22} -> 1X ;  \dozenalpage{iv} -> iv
+\newcommand*\dozenalpage[1]{%
+  \if\relax\detokenize\expandafter{\romannumeral-0#1}\relax
+    \dozenal{#1}\else#1\fi}
+% memoir tags index pages with \hyperpage; makeindex hands back a single
+% page, a list "24, 25", or a range "22--25"
+\def\xii@hyperpage#1{%
+  \def\xii@sep{}%
+  \@for\xii@tmp:=#1\do{%
+    \expandafter\xii@zap\expandafter{\xii@tmp}%
+    \xii@sep\def\xii@sep{, }%
+    \expandafter\xii@hp\xii@tmp--\@nil--\@nil\@@}}
+\def\xii@zap#1{\edef\xii@tmp{\zap@space#1 \@empty}}
+\def\xii@hp#1--#2--#3\@@{%
+  \xii@pagelink{#1}\ifx\@nil#2\else --\xii@pagelink{#2}\fi}
+% With hyperref each index page links to its page anchor.  hyperref names
+% the anchors with X and E for the digits ten and eleven (page.1X).
+\def\xii@pagelink#1{%
+  \begingroup\def\X{X}\def\E{E}\xdef\xii@anchor{page.\dozenalpage{#1}}\endgroup
+  \hyperlink{\xii@anchor}{\dozenalpage{#1}}}
+\AtBeginDocument{\let\hyperpage\xii@hyperpage}
+
+%% ====================================================================
+%% 5. Standard package set and house styles
+%% ====================================================================
+\ifxii@bare\else
+
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{xcolor}
+\RequirePackage{listings}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[hidelinks,bookmarksnumbered,linktoc=all]{hyperref}
+\RequirePackage[amsmath,thmmarks,hyperref]{ntheorem}
+
+\definecolor{xiiink}{HTML}{1F3A5F}
+\definecolor{xiipaper}{HTML}{F6F6F3}
+
+% ---- theorems: one counter, numbered within chapters -----------------
+\theoremstyle{plain}
+\theoremheaderfont{\normalfont\bfseries}
+\theorembodyfont{\itshape}
+\theoremseparator{.}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theorembodyfont{\normalfont}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{nonumberplain}
+\theoremheaderfont{\normalfont\itshape}
+\theoremsymbol{\ensuremath{\square}}
+\newtheorem{proof}{Proof}
+
+% ---- code -------------------------------------------------------------
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+        showstringspaces=false, upquote=true, breaklines=true,
+        numberstyle=\footnotesize\color{black!55}, numbersep=8pt}
+\tcbset{xiibox/.style={enhanced, colback=xiipaper, colframe=xiiink,
+        boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=3pt, bottom=3pt,
+        fonttitle=\sffamily\small\bfseries}}
+% \begin{code}[<listings options>] ... \end{code}: boxed, numbered lines
+\newtcblisting{code}[1][]{xiibox, listing only, left=22pt,
+        listing options={numbers=left, #1}}
+% \begin{notebox}[<title>] ... \end{notebox}
+\newtcolorbox{notebox}[1][]{xiibox, title={#1}}
+
+% PDF bookmarks and page labels cannot hold drawn digits: use X and E
+\pdfstringdefDisableCommands{\def\X{X}\def\E{E}\def\xii@minus{-}}
+
+\fi
+\endinput
