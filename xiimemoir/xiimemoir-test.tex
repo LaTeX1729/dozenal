@@ -168,6 +168,102 @@ An entry.\index{digits}\index{range|(}
 The next page.\index{range|)}\index{digits}
 \end{rundemo}
 
+\chapter{Limitations}\label{ch:limits}
+\setlength{\emergencystretch}{4em}% long verbatim words in this chapter
+This is version 0.4, a preliminary version. The points below are what is
+known not to work, what works only in part, and what has not been tried.
+
+\section{What is converted and what is not}
+\begin{description}
+\item[Only counters printed with \texttt{\textbackslash arabic}.] The
+  class converts a number when \LaTeX\ formats a counter in arabic style.
+  A number you type is not converted: write \verb|\dozenal{144}| if you
+  want it in base twelve.
+\item[Numbers printed by other means.] A package that prints a counter
+  with \verb|\number| or \verb|\the|, or that builds its own digits (for
+  example \textsf{siunitx}), still prints in base ten.
+\item[Letters and roman numerals.] \verb|\alph|, \verb|\Alph|,
+  \verb|\roman| and \verb|\Roman| are unchanged.
+\item[Arithmetic on printed numbers.] Code that calculates with
+  \verb|\thepage| or \verb|\thesection| fails once the value contains
+  \X\ or \E. Calculate with \verb|\value{page}| instead; counter values
+  themselves are ordinary integers.
+\end{description}
+
+\section{Cross-references and citations}
+\begin{description}
+\item[\textsf{cleveref}.] Not loaded. A reference to several labels at
+  once, such as \verb|\cref{a,b,c}|, stops with an error, because
+  \textsf{cleveref} sorts the labels using the printed number. A
+  reference to a single label works.
+\item[Sorted and compressed citations.] \textsf{natbib} and the
+  \textsf{cite} package turn [3, 4, 5] into [3--5] by arithmetic on the
+  citation numbers. Neither has been tried with this class and both are
+  expected to need a patch.
+\item[\textsf{biblatex}.] Not tried.
+\item[Bibliography entries.] Years, volumes and page ranges inside an
+  entry stay in base ten, by design. So does the sample label in
+  \verb|\begin{thebibliography}{99}|, which only sets a width.
+\end{description}
+
+\section{The index}
+\begin{description}
+\item[Entries with their own formatting.] An entry with its own page
+  format prints its page number in base ten:
+  \begin{quote}\verb+\index{word|textbf}+\end{quote}
+  For a single page the following converts it, without a link:
+  \begin{quote}\verb+\index{word|dozenalpage}+\end{quote}
+  A formatted page range is not converted.
+\item[Page numbers that are not plain arabic or roman.] If
+  \verb|\thepage| is redefined, for example with a chapter prefix, the
+  page goes into the index file with the dozenal digits in it and
+  \textsf{makeindex} rejects the entry.
+\item[Other index tools.] \textsf{xindy}, \textsf{imakeidx} and
+  \textsf{glossaries} have not been tried.
+\end{description}
+
+\section{The digits}
+\begin{description}
+\item[Built from 2 and 3.] By default the digits are a rotated 2 and a
+  reflected 3 taken from the current font, so they suit a font only as
+  well as its 2 and 3 do when turned. They have been looked at in
+  Computer Modern only, and not with old-style figures.
+\item[Copying text from the PDF.] The digits are tagged as the Unicode
+  turned digits so that they need not copy as 2 and 3. What a viewer does
+  with the tag varies. The one tool checked, Poppler's
+  \textsf{pdftotext}, drops or misplaces the digit.
+\item[Bookmarks and link targets.] The PDF outline cannot show drawn
+  digits, so it uses the letters X and E.
+\item[The \texttt{dozenalfonts} option.] Its digits are designed to match
+  Computer Modern and come in fixed weights and sizes. In math they are
+  always upright and medium weight.
+\item[Italic and slanted text.] The correction that makes the eleven lean
+  with the font uses a different PDF command in each of pdf\TeX,
+  Lua\TeX\ and XeTeX. Output through DVI and \textsf{dvips} gets no
+  correction.
+\end{description}
+
+\section{Packages and classes}
+\begin{description}
+\item[Packages that \textsf{memoir} replaces.] \textsf{titlesec} and
+  \textsf{fancyhdr} should not be loaded; use \textsf{memoir}'s own
+  commands for headings and page styles.
+\item[Not tried with this class.] \textsf{thmtools},
+  \textsf{algorithm2e}, \textsf{algorithmicx}, \textsf{lineno},
+  \textsf{enumitem}, \textsf{caption} and \textsf{subcaption}. The last
+  four did work with the standalone preamble on the \textsf{article}
+  class.
+\item[Other document classes.] The class is \textsf{memoir} only. For a
+  journal's class use \texttt{dozenal-preamble.tex}, which carries the
+  same counter conversion without the house styles or the index support.
+\end{description}
+
+\section{Testing}
+The class has been compiled with pdf\LaTeX, Lua\LaTeX\ and XeLaTeX on
+\TeX\ Live 2023. It has not been compiled on MiK\TeX\ or on a newer
+\TeX\ Live. The house styles for theorems, code and boxes are first
+choices and are expected to change.
+
 \begin{rundemo}
 \begin{thebibliography}{99}
 \bibitem{k1} A. Author, \emph{First}, 1991.
