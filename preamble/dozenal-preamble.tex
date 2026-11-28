@@ -7,9 +7,9 @@
 % What becomes dozenal: pages, parts/chapters/sections, equations, figures,
 % tables, theorems, footnotes, enumerate items, and anything else printed
 % with \arabic -- including \ref, \pageref, \eqref and the table of
-% contents.  What stays decimal: \today and other dates, the bibliography
-% labels [1], [2], ... with their \cite numbers, and every number you type
-% yourself.
+% contents, and the bibliography labels with their \cite numbers.  What
+% stays decimal: \today and other dates, the contents of bibliography
+% entries, and every number you type yourself.
 %
 % Commands:  \X  \E             the digits ten and eleven (text or math)
 %            \dozenal{<int>}    a decimal integer expression in base 12,
@@ -92,11 +92,25 @@
   \ifcase#1 0\or1\or2\or3\or4\or5\or6\or7\or8\or9\or\X\or\E\fi}
 
 % ---------------------------------------------------------------------
-% Every \arabic and \@arabic now prints in base 12.  The one exception is
-% enumiv, the counter that numbers bibliography entries: \cite reads the
-% decimal value from the .aux file, so the labels must stay decimal too.
+% Every \arabic and \@arabic now prints in base 12.
 % ---------------------------------------------------------------------
-\def\@arabic#1{\ifx\c@enumiv#1\number#1\else\dozenal{#1}\fi}
+\def\@arabic#1{\dozenal{#1}}
+
+% Bibliography: numeric labels print in base 12 through \@arabic.
+% \bibitem still writes the decimal value to the .aux file; \bibcite wraps
+% it so that \cite converts it when printing.  Non-numeric labels such as
+% [Knu84] and the contents of the entries are left alone.
+\newcommand*\dz@citelabel[1]{%
+  \if\relax\detokenize\expandafter{\romannumeral-0#1}\relax
+    \dozenal{#1}\else#1\fi}
+\def\dz@patchbibcite{%
+  \let\dz@bibcite\bibcite
+  \def\bibcite##1##2{\dz@bibcite{##1}{\dz@citelabel{##2}}}}
+\ifdefined\AddToHook
+  \AddToHook{begindocument/before}{\dz@patchbibcite}
+\else
+  \dz@patchbibcite
+\fi
 
 % PDF bookmarks and page labels cannot hold the drawn digits: use X and E
 \AtBeginDocument{%

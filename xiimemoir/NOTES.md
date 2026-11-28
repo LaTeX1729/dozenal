@@ -1,14 +1,14 @@
 # xiimemoir — working notes
 
 `xiimemoir.cls` is a dozenal (base 12) document class built on `memoir`.
-This file records where version 0.3 stands so that work can resume from
+This file records where version 0.4 stands so that work can resume from
 the repository alone.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `xiimemoir/xiimemoir.cls` | the class, version 0.3 (preliminary) |
+| `xiimemoir/xiimemoir.cls` | the class, version 0.4 (preliminary) |
 | `xiimemoir/xiimemoir-test.tex` | test document exercising every feature |
 | `preamble/dozenal-preamble.tex` | the same counter engine as a standalone preamble, for documents that cannot use the class (for example journal submissions) |
 | `preamble/dozenal-test.tex` | test document for the preamble (article class) |
@@ -21,7 +21,7 @@ the repository alone.
     makeindex xiimemoir-test.idx
     pdflatex xiimemoir-test
 
-Version 0.3 compiles with no errors under pdflatex, lualatex and xelatex
+Version 0.4 compiles with no errors under pdflatex, lualatex and xelatex
 on TeX Live 2023. It has not yet been tried on MiKTeX.
 
 ## How it works
@@ -35,9 +35,12 @@ on TeX Live 2023. It has not yet been tried on MiKTeX.
   the reflected 3 is sheared by twice the font's slant, and the rotated
   2 is shifted sideways so that its spacing stays even.
 - `\@arabic` is redefined to print in base 12, which converts every
-  counter printed with `\arabic`. The one exception is `enumiv`, which
-  numbers bibliography entries: `\cite` reads decimal values from the
-  `.aux` file, so those labels stay decimal.
+  counter printed with `\arabic`.
+- Bibliography: numeric labels and `\cite` numbers print in base 12.
+  The `.aux` file still holds decimal values; `\bibcite` is wrapped so
+  the conversion happens when a citation is printed. Non-numeric labels
+  such as [Knu84] and the contents of entries stay as written. Tested
+  with a hand-written `thebibliography` and with BibTeX style `plain`.
 - `\dozenal{<integer expression>}` converts a typed number.
 - Index: arabic page numbers are written to the `.idx` file in decimal so
   that makeindex can sort them, then converted and hyperlinked when the
@@ -67,6 +70,9 @@ PDF bookmarks and page anchors use plain X and E for the two digits.
 - **cleveref** is not loaded. References to several labels at once, as in
   `\cref{a,b,c}`, fail because cleveref sorts using the printed number.
   Single references work. Needs a patch so cleveref reads counter values.
+- **natbib and the cite package** are untested with dozenal citations.
+  Sorting or compressing citations ([3-5]) does arithmetic on the
+  numbers and will need a patch. **biblatex** is untested as well.
 - **Index entries with their own formatting**, such as
   `\index{x|textbf}`, show decimal page numbers.
 - **Anything that does arithmetic on `\thepage`** instead of
