@@ -30,12 +30,40 @@
 \newcommand*\dz@acc[2]{%
   \BeginAccSupp{method=hex,unicode,ActualText=#1}#2\EndAccSupp{}}
 \newcommand*\dz@turn[1]{\rotatebox[origin=c]{180}{#1}}
+% A reflected italic 3 leans the wrong way.  Shearing it by twice the
+% font's slant restores the lean while keeping the italic design.
+\newcommand*\dz@shear[2]{%
+  \setbox\z@\hbox{#2}%
+  \hbox to\wd\z@{%
+    \ifdefined\pdfsetmatrix
+      \pdfsave\pdfsetmatrix{1 0 #1 1}\rlap{\box\z@}\pdfrestore
+    \else\ifdefined\pdfextension
+      \pdfextension save\relax\pdfextension setmatrix{1 0 #1 1}%
+      \rlap{\box\z@}\pdfextension restore\relax
+    \else\ifdefined\XeTeXversion
+      \special{x:gsave}\special{pdf:btrans matrix 1 0 #1 1 0 0}%
+      \rlap{\box\z@}\special{pdf:etrans}\special{x:grestore}%
+    \else
+      \rlap{\box\z@}%
+    \fi\fi\fi
+    \hss}}
+\newcommand*\dz@flip[1]{%
+  \ifdim\fontdimen\@ne\font=\z@
+    \reflectbox{#1}%
+  \else
+    \dz@shear{\strip@pt\dimexpr2\fontdimen\@ne\font\relax}{\reflectbox{#1}}%
+  \fi}
 \newcommand*\dz@mX[2]{\dz@acc{218A}{\dz@turn{$\m@th#1 2$}}}
 \newcommand*\dz@mE[2]{\dz@acc{218B}{\reflectbox{$\m@th#1 3$}}}
 \newcommand*\dz@mathX{{\mathpalette\dz@mX\relax}}
 \newcommand*\dz@mathE{{\mathpalette\dz@mE\relax}}
-\newcommand*\dz@textX{\leavevmode\dz@acc{218A}{\dz@turn{2}}}
-\newcommand*\dz@textE{\leavevmode\dz@acc{218B}{\reflectbox{3}}}
+% A rotated italic 2 keeps its lean but lands too far left by
+% (slant x height); shift it back without changing its width.
+\newcommand*\dz@textX{\leavevmode\dz@acc{218A}{%
+  \setbox\z@\hbox{2}%
+  \dimen@=\strip@pt\fontdimen\@ne\font\ht\z@
+  \kern\dimen@\dz@turn{\box\z@}\kern-\dimen@}}
+\newcommand*\dz@textE{\leavevmode\dz@acc{218B}{\dz@flip{3}}}
 % (the math versions are brace groups, so x^\X works without braces)
 \protected\def\X{\ifmmode\expandafter\dz@mathX\else\expandafter\dz@textX\fi}
 \protected\def\E{\ifmmode\expandafter\dz@mathE\else\expandafter\dz@textE\fi}

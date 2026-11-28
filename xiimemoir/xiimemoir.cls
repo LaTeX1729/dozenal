@@ -1,6 +1,6 @@
 %% xiimemoir.cls -- a dozenal (base 12) document class built on memoir
 %%
-%% PRELIMINARY VERSION 0.2
+%% PRELIMINARY VERSION 0.3
 %%
 %% Every arabic-numbered counter prints in base 12: pages, chapters,
 %% sections, equations, figures, tables, theorems, footnotes, enumerate
@@ -25,7 +25,7 @@
 %%   \dozenalpage{<p>}   the same, but leaves roman page numbers alone
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{xiimemoir}[2026/11/27 v0.2 dozenal class based on memoir (preliminary)]
+\ProvidesClass{xiimemoir}[2026/11/27 v0.3 dozenal class based on memoir (preliminary)]
 
 \newif\ifxii@goodman
 \newif\ifxii@bare
@@ -54,12 +54,40 @@
   \newcommand*\xii@acc[2]{%
     \BeginAccSupp{method=hex,unicode,ActualText=#1}#2\EndAccSupp{}}
   \newcommand*\xii@turn[1]{\rotatebox[origin=c]{180}{#1}}
+  % A reflected italic 3 leans the wrong way.  Shearing it by twice the
+  % font's slant restores the lean while keeping the italic design.
+  \newcommand*\xii@shear[2]{%
+    \setbox\z@\hbox{#2}%
+    \hbox to\wd\z@{%
+      \ifdefined\pdfsetmatrix
+        \pdfsave\pdfsetmatrix{1 0 #1 1}\rlap{\box\z@}\pdfrestore
+      \else\ifdefined\pdfextension
+        \pdfextension save\relax\pdfextension setmatrix{1 0 #1 1}%
+        \rlap{\box\z@}\pdfextension restore\relax
+      \else\ifdefined\XeTeXversion
+        \special{x:gsave}\special{pdf:btrans matrix 1 0 #1 1 0 0}%
+        \rlap{\box\z@}\special{pdf:etrans}\special{x:grestore}%
+      \else
+        \rlap{\box\z@}%
+      \fi\fi\fi
+      \hss}}
+  \newcommand*\xii@flip[1]{%
+    \ifdim\fontdimen\@ne\font=\z@
+      \reflectbox{#1}%
+    \else
+      \xii@shear{\strip@pt\dimexpr2\fontdimen\@ne\font\relax}{\reflectbox{#1}}%
+    \fi}
   \newcommand*\xii@mX[2]{\xii@acc{218A}{\xii@turn{$\m@th#1 2$}}}
   \newcommand*\xii@mE[2]{\xii@acc{218B}{\reflectbox{$\m@th#1 3$}}}
   \newcommand*\xii@mathX{{\mathpalette\xii@mX\relax}}
   \newcommand*\xii@mathE{{\mathpalette\xii@mE\relax}}
-  \newcommand*\xii@textX{\leavevmode\xii@acc{218A}{\xii@turn{2}}}
-  \newcommand*\xii@textE{\leavevmode\xii@acc{218B}{\reflectbox{3}}}
+  % A rotated italic 2 keeps its lean but lands too far left by
+  % (slant x height); shift it back without changing its width.
+  \newcommand*\xii@textX{\leavevmode\xii@acc{218A}{%
+    \setbox\z@\hbox{2}%
+    \dimen@=\strip@pt\fontdimen\@ne\font\ht\z@
+    \kern\dimen@\xii@turn{\box\z@}\kern-\dimen@}}
+  \newcommand*\xii@textE{\leavevmode\xii@acc{218B}{\xii@flip{3}}}
   \protected\def\X{\ifmmode\expandafter\xii@mathX\else\expandafter\xii@textX\fi}
   \protected\def\E{\ifmmode\expandafter\xii@mathE\else\expandafter\xii@textE\fi}
 \fi

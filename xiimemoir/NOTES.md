@@ -1,14 +1,14 @@
 # xiimemoir — working notes
 
 `xiimemoir.cls` is a dozenal (base 12) document class built on `memoir`.
-This file records where version 0.2 stands so that work can resume from
+This file records where version 0.3 stands so that work can resume from
 the repository alone.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `xiimemoir/xiimemoir.cls` | the class, version 0.2 (preliminary) |
+| `xiimemoir/xiimemoir.cls` | the class, version 0.3 (preliminary) |
 | `xiimemoir/xiimemoir-test.tex` | test document exercising every feature |
 | `preamble/dozenal-preamble.tex` | the same counter engine as a standalone preamble, for documents that cannot use the class (for example journal submissions) |
 | `preamble/dozenal-test.tex` | test document for the preamble (article class) |
@@ -21,7 +21,7 @@ the repository alone.
     makeindex xiimemoir-test.idx
     pdflatex xiimemoir-test
 
-Version 0.2 compiles with no errors under pdflatex, lualatex and xelatex
+Version 0.3 compiles with no errors under pdflatex, lualatex and xelatex
 on TeX Live 2023. It has not yet been tried on MiKTeX.
 
 ## How it works
@@ -31,6 +31,9 @@ on TeX Live 2023. It has not yet been tried on MiKTeX.
   the math font in the current style, so scripts use the real script
   size). They are `\protected`, so they survive the `.aux` and `.toc`
   files.
+- In italic and slanted text both digits lean the same way as the font:
+  the reflected 3 is sheared by twice the font's slant, and the rotated
+  2 is shifted sideways so that its spacing stays even.
 - `\@arabic` is redefined to print in base 12, which converts every
   counter printed with `\arabic`. The one exception is `enumiv`, which
   numbers bibliography entries: `\cite` reads decimal values from the
