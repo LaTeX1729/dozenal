@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\usepackage[colorlinks]{hyperref}
+\input{dozenal-preamble}
+\newtheorem{theorem}{Theorem}[section]
+\begin{document}
+\tableofcontents
+\setcounter{section}{9}\setcounter{page}{10}
+\section{Ten}\label{s10}
+Text \X\E, \textbf{bold 9\X\E}, \textit{ital \X\E}, math $x^{\X\E}_{\E\X}$, $2^{2^{\X}}$, {\Large large \X\E $a^\X$}. \dozenal{1728}, \dozenal{143}, \dozenal{-23}, \dozenal{0}, \dozenal{\value{page}+1}.
+See \ref{s11}, \ref{t}, \eqref{e}, page \pageref{e}, item \ref{it}, cite \cite{k11}.\footnote{fn}
+\setcounter{theorem}{10}\setcounter{equation}{21}\setcounter{footnote}{10}
+\begin{theorem}\label{t} Italic $a_{\X}$ and \X. \end{theorem}
+\begin{equation}\label{e} a=b \end{equation}
+\begin{align} a&=b\\ c&=d \end{align}
+Foot\footnote{eleven}.
+\begin{enumerate}\setcounter{enumi}{8}\item a\item b\item\label{it} c \item d
+\begin{enumerate}\item x\end{enumerate}\end{enumerate}
+\section{Eleven}\label{s11}
+\subsection{Sub}
+\newpage x\newpage y
+\section{Twelve}
+\today
+\begin{thebibliography}{99}
+\bibitem{a}A\bibitem{a2}A\bibitem{a3}A\bibitem{a4}A\bibitem{a5}A\bibitem{a6}A\bibitem{a7}A\bibitem{a8}A\bibitem{a9}A\bibitem{a10}A\bibitem{k11}K 2020.
+\end{thebibliography}
+\end{document}
