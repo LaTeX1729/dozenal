@@ -1,6 +1,6 @@
 %% xiimemoir.cls -- a dozenal (base 12) document class built on memoir
 %%
-%% PRELIMINARY VERSION 0.5
+%% PRELIMINARY VERSION 0.6
 %%
 %% Every arabic-numbered counter prints in base 12: pages, chapters,
 %% sections, equations, figures, tables, theorems, footnotes, enumerate
@@ -13,6 +13,9 @@
 %%   dozenalfonts   take the digits ten and eleven from Donald P. Goodman's
 %%                  `dozenal' package (designed glyphs in roman, bold and
 %%                  italic) instead of a rotated 2 and a reflected 3
+%%   unicodedigits  XeLaTeX and LuaLaTeX only: use the font's own turned
+%%                  digits (U+218A, U+218B) wherever the current font has
+%%                  them, and the drawn digits wherever it does not
 %%   bare           do not load the standard package set
 %%
 %% Standard package set (unless `bare'):
@@ -27,12 +30,14 @@
 %%   \decimalcounter{<c>} keep counter <c> in base 10 when printed with \arabic
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{xiimemoir}[2026/11/27 v0.5 dozenal class based on memoir (preliminary)]
+\ProvidesClass{xiimemoir}[2026/11/27 v0.6 dozenal class based on memoir (preliminary)]
 
 \newif\ifxii@goodman
 \newif\ifxii@bare
+\newif\ifxii@unicode
 \DeclareOption{dozenalfonts}{\xii@goodmantrue}
 \DeclareOption{bare}{\xii@baretrue}
+\DeclareOption{unicodedigits}{\xii@unicodetrue}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{memoir}}
 \ProcessOptions\relax
 \LoadClass{memoir}
@@ -92,6 +97,25 @@
   \newcommand*\xii@textE{\leavevmode\xii@acc{218B}{\xii@flip{3}}}
   \protected\def\X{\ifmmode\expandafter\xii@mathX\else\expandafter\xii@textX\fi}
   \protected\def\E{\ifmmode\expandafter\xii@mathE\else\expandafter\xii@textE\fi}
+  \ifxii@unicode
+    \ifnum0\ifdefined\XeTeXversion 1\fi\ifdefined\directlua 1\fi>\z@
+      % Use the real characters where the current font has them.  They
+      % copy and search correctly and need no rotation.  In math the
+      % upright text font is used at the size of the current math style.
+      \RequirePackage{amstext}
+      \let\xii@drawntextX\xii@textX
+      \let\xii@drawntextE\xii@textE
+      \renewcommand*\xii@textX{\leavevmode
+        \iffontchar\font"218A \char"218A \else\xii@drawntextX\fi}
+      \renewcommand*\xii@textE{\leavevmode
+        \iffontchar\font"218B \char"218B \else\xii@drawntextE\fi}
+      \renewcommand*\xii@mathX{{\text{\normalfont\xii@textX}}}
+      \renewcommand*\xii@mathE{{\text{\normalfont\xii@textE}}}
+    \else
+      \ClassWarningNoLine{xiimemoir}{Option `unicodedigits' needs XeLaTeX
+        or LuaLaTeX;\MessageBreak using the drawn digits instead}
+    \fi
+  \fi
 \fi
 \protected\def\xii@minus{\ifmmode -\else \textminus\fi}
 

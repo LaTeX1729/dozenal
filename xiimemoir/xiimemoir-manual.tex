@@ -23,6 +23,8 @@
   listing file={\jobname.demo}, listing options={style=demo},
   before={\input{\jobname.demo}\par}}
 
+\setlength{\emergencystretch}{4em}% long package names and verbatim words
+
 \title{The \texttt{xiimemoir} Class\\[1ex]\large User Manual}
 \author{}
 \date{\today}
@@ -58,6 +60,22 @@ Text \X\E, \textbf{bold 9\X\E}, \textit{italic 9\X\E},
 
 Math: $x^{\X\E}_{\E\X}$, $2^{2^\X}$, $\X\E + 1 = 100$.
 \end{demo}
+
+\section{Where the digits come from}
+There are three sources for the two extra digits, chosen by class option.
+\begin{description}
+\item[No option] The digits are drawn: a rotated 2 and a reflected 3 from
+  the current font. This works with every engine and every font, and is
+  what this manual uses.
+\item[\texttt{dozenalfonts}] The digits come from the fonts of the
+  \textsf{dozenal} package, which are designed to match Computer Modern.
+\item[\texttt{unicodedigits}] With XeLaTeX or Lua\LaTeX, the class uses
+  the Unicode turned digits (U+218A and U+218B) from the current font
+  whenever that font contains them, and falls back to the drawn digits
+  whenever it does not. Real characters copy and search correctly. Few
+  fonts have them; FreeSerif, FreeSans and FreeMono do. With pdf\LaTeX\
+  the option gives a warning and the drawn digits are used.
+\end{description}
 
 \section{Typed numbers}
 
@@ -174,7 +192,6 @@ The next page.\index{range|)}\index{digits}
 \end{rundemo}
 
 \chapter{Packages}\label{ch:packages}
-\setlength{\emergencystretch}{4em}% long package names and verbatim words
 This chapter lists the packages that are part of the class, the major
 packages that have been compiled with it, and the ones that do not work.
 ``Compiled with it'' means a small document using the package was run
@@ -276,7 +293,7 @@ Model \arabic{model}, item \arabic{item}.
 \end{demo}
 
 \chapter{Limitations}\label{ch:limits}
-This is version 0.5, a preliminary version. The points below are what is
+This is version 0.6, a preliminary version. The points below are what is
 known not to work, what works only in part, and what has not been tried.
 
 \section{What is converted and what is not}
@@ -341,6 +358,11 @@ known not to work, what works only in part, and what has not been tried.
 \item[The \texttt{dozenalfonts} option.] Its digits are designed to match
   Computer Modern and come in fixed weights and sizes. In math they are
   always upright and medium weight.
+\item[The \texttt{unicodedigits} option.] Tried with XeLaTeX and the
+  FreeSerif and FreeSans fonts only. With Lua\LaTeX\ it has been compiled
+  only without \textsf{fontspec}, where it falls back to the drawn
+  digits. In math the digits are taken from the upright text font, not
+  from the math font.
 \item[Italic and slanted text.] The correction that makes the eleven lean
   with the font uses a different PDF command in each of pdf\TeX,
   Lua\TeX\ and XeTeX. Output through DVI and \textsf{dvips} gets no

@@ -10,7 +10,7 @@ The digits ten and eleven are written `\X` and `\E`. By default they are
 drawn as a rotated 2 and a reflected 3 (the shapes of the Unicode turned
 digits ↊ and ↋).
 
-**Status:** version 0.5, preliminary. It compiles cleanly with pdfLaTeX,
+**Status:** version 0.6, preliminary. It compiles cleanly with pdfLaTeX,
 LuaLaTeX and XeLaTeX on TeX Live 2023 and has not yet been tried on
 MiKTeX.
 
@@ -61,6 +61,7 @@ everything else is in base twelve.
 | Option | Effect |
 |---|---|
 | `dozenalfonts` | take the two digits from Donald P. Goodman's `dozenal` package fonts instead of the rotated 2 and reflected 3 |
+| `unicodedigits` | XeLaTeX and LuaLaTeX only: use the font's own turned digits (U+218A, U+218B) wherever the current font has them, and the drawn digits wherever it does not |
 | `bare` | do not load the standard package set |
 | anything else | passed to `memoir` |
 
@@ -126,6 +127,8 @@ labels, and the contents of listings.
   only as well as its 2 and 3 do when turned, and have been looked at in
   Computer Modern only. Copying them out of a PDF depends on the viewer.
   PDF bookmarks show the letters X and E instead.
+- **`unicodedigits` has been tried with XeLaTeX only,** using FreeSerif
+  and FreeSans. Few fonts contain the two characters.
 - **`dozenalfonts` matches Computer Modern only,** in fixed weights and
   sizes; in math its digits are always upright and medium weight.
 - **titlesec and fancyhdr should not be loaded,** because memoir replaces

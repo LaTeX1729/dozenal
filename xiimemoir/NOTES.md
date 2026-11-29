@@ -1,14 +1,14 @@
 # xiimemoir — working notes
 
 `xiimemoir.cls` is a dozenal (base 12) document class built on `memoir`.
-This file records where version 0.5 stands so that work can resume from
+This file records where version 0.6 stands so that work can resume from
 the repository alone.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `xiimemoir/xiimemoir.cls` | the class, version 0.5 (preliminary) |
+| `xiimemoir/xiimemoir.cls` | the class, version 0.6 (preliminary) |
 | `xiimemoir/xiimemoir-manual.tex` | the user manual; also the test document exercising every feature |
 | `preamble/dozenal-preamble.tex` | the same counter engine as a standalone preamble, for documents that cannot use the class (for example journal submissions) |
 | `preamble/dozenal-test.tex` | test document for the preamble (article class) |
@@ -21,7 +21,7 @@ the repository alone.
     makeindex xiimemoir-manual.idx
     pdflatex xiimemoir-manual
 
-Version 0.5 compiles with no errors under pdflatex, lualatex and xelatex
+Version 0.6 compiles with no errors under pdflatex, lualatex and xelatex
 on TeX Live 2023. It has not yet been tried on MiKTeX.
 
 ## How it works
@@ -56,6 +56,12 @@ on TeX Live 2023. It has not yet been tried on MiKTeX.
 - `dozenalfonts` — take the digits from the `dozenal` package's fonts
   (loaded with `nocounters,typeone`) instead of the rotated and reflected
   glyphs. Tested: compiles cleanly and embeds Type 1 outlines.
+- `unicodedigits` — under XeLaTeX or LuaLaTeX, use U+218A and U+218B
+  from the current font when `\iffontchar` finds them, and the drawn
+  digits otherwise; in math the upright text font is used through
+  `\text`. Tested with XeLaTeX and FreeSerif/FreeSans. Not tested with
+  LuaLaTeX and fontspec, because luaotfload is missing from the test
+  environment. Under pdfLaTeX it warns and uses the drawn digits.
 - `bare` — skip the standard package set.
 - Any other option is passed to `memoir`.
 
