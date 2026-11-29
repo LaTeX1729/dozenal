@@ -10,7 +10,7 @@ The digits ten and eleven are written `\X` and `\E`. By default they are
 drawn as a rotated 2 and a reflected 3 (the shapes of the Unicode turned
 digits ↊ and ↋).
 
-**Status:** version 0.4, preliminary. It compiles cleanly with pdfLaTeX,
+**Status:** version 0.6, preliminary. It compiles cleanly with pdfLaTeX,
 LuaLaTeX and XeLaTeX on TeX Live 2023 and has not yet been tried on
 MiKTeX.
 
@@ -29,8 +29,9 @@ Ten is \X, eleven is \E, and a gross is \dozenal{144}.
 For a document with an index, run `pdflatex` twice, then
 `makeindex yourfile.idx`, then `pdflatex` once more.
 
-`xiimemoir/xiimemoir-test.tex` shows every feature as the commands typed
-followed by what they produce, and ends with a chapter on limitations.
+`xiimemoir/xiimemoir-manual.tex` is the user manual. It shows every
+feature as the commands typed followed by what they produce, lists the
+packages the class works with, and ends with a chapter on limitations.
 
 ## What is in base twelve and what is not
 
@@ -53,12 +54,14 @@ everything else is in base twelve.
 | `\X`, `\E` | the digits ten and eleven, in text or math |
 | `\dozenal{144}` | a decimal integer expression printed in base twelve |
 | `\dozenalpage{22}` | the same, but leaves roman page numbers alone |
+| `\decimalcounter{name}` | keep the counter `name` in base ten when printed with `\arabic` |
 
 ## Class options
 
 | Option | Effect |
 |---|---|
 | `dozenalfonts` | take the two digits from Donald P. Goodman's `dozenal` package fonts instead of the rotated 2 and reflected 3 |
+| `unicodedigits` | XeLaTeX and LuaLaTeX only: use the font's own turned digits (U+218A, U+218B) wherever the current font has them, and the drawn digits wherever it does not |
 | `bare` | do not load the standard package set |
 | anything else | passed to `memoir` |
 
@@ -77,6 +80,30 @@ Contents entries, cross-references, citations and index page numbers are
 hyperlinks. Link colours are hidden by default; use `\hypersetup` to show
 them.
 
+## Packages
+
+Loaded by the class: memoir, etoolbox, graphicx, accsupp, amsmath,
+amssymb, xcolor, listings, tcolorbox, hyperref, ntheorem (and `dozenal`
+with the `dozenalfonts` option).
+
+Compiled with the class without errors, with counters in base twelve
+where the package prints any:
+
+| Area | Packages |
+|---|---|
+| Lists and floats | enumitem, caption, subcaption, subfig, float, wrapfig, longtable, booktabs |
+| Mathematics | mathtools, bm, physics, cancel, nicematrix, mhchem |
+| Tables and layout | array, tabularx, tabularray, multicol, geometry, microtype, babel (English), fontenc T1 with lmodern |
+| Graphics | tikz, pgfplots, pdfpages |
+| Code and line numbers | fancyvrb, lineno, algorithm2e, algorithm with algpseudocode |
+| Citations | natbib (numeric, `sort&compress`, author-year), cite |
+| References and notes | varioref, bookmark, footmisc, todonotes, xurl, csquotes, cleveref (single labels only) |
+| Theorems | amsthm with thmtools, using the `bare` option |
+| Fonts | fontspec with unicode-math under XeLaTeX |
+
+Numbers that are data stay in base ten: siunitx output, pgfplots axis
+labels, and the contents of listings.
+
 ## Limitations
 
 - **Only counters printed with `\arabic` are converted.** A package that
@@ -89,9 +116,8 @@ them.
 - **cleveref is not supported yet.** A reference to several labels at
   once, such as `\cref{a,b,c}`, stops with an error. Single references
   work.
-- **Sorted and compressed citations are untested.** natbib and the `cite`
-  package do arithmetic on citation numbers and are expected to need a
-  patch. biblatex is untested.
+- **biblatex is untested.** natbib and the `cite` package are supported,
+  including sorted and compressed citations.
 - **Index entries with their own formatting stay decimal.**
   `\index{word|textbf}` prints a base-ten page number. For a single page,
   `\index{word|dozenalpage}` converts it, without a link.
@@ -101,6 +127,8 @@ them.
   only as well as its 2 and 3 do when turned, and have been looked at in
   Computer Modern only. Copying them out of a PDF depends on the viewer.
   PDF bookmarks show the letters X and E instead.
+- **`unicodedigits` has been tried with XeLaTeX only,** using FreeSerif
+  and FreeSans. Few fonts contain the two characters.
 - **`dozenalfonts` matches Computer Modern only,** in fixed weights and
   sizes; in math its digits are always upright and medium weight.
 - **titlesec and fancyhdr should not be loaded,** because memoir replaces
@@ -108,15 +136,17 @@ them.
 - **memoir only.** For another class, such as a journal's, use
   `preamble/dozenal-preamble.tex`, which has the same counter conversion
   without the house styles or the index support.
-- **Not yet tried with the class:** thmtools, algorithm2e, algorithmicx,
-  lineno, enumitem, caption, subcaption, glossaries, imakeidx, xindy.
+- **imakeidx and glossaries page lists do not work.** Use memoir's own
+  index commands.
+- **Not yet tried:** biblatex, xindy, minted, and fontspec under
+  LuaLaTeX.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `xiimemoir/xiimemoir.cls` | the class |
-| `xiimemoir/xiimemoir-test.tex` | test and demonstration document |
+| `xiimemoir/xiimemoir-manual.tex` | the user manual, which is also the test document |
 | `xiimemoir/NOTES.md` | working notes: design, status, open items |
 | `preamble/` | the counter conversion as a standalone preamble, with its own test |
 | `dozenal/` | an unmodified copy of the CTAN `dozenal` package, v7.2 |

@@ -12,6 +12,7 @@
 % entries, and every number you type yourself.
 %
 % Commands:  \X  \E             the digits ten and eleven (text or math)
+%            \decimalcounter{<c>}  keep counter <c> in base 10
 %            \dozenal{<int>}    a decimal integer expression in base 12,
 %                               e.g. \dozenal{1728} or \dozenal{\value{page}+1}
 %
@@ -94,18 +95,40 @@
 % ---------------------------------------------------------------------
 % Every \arabic and \@arabic now prints in base 12.
 % ---------------------------------------------------------------------
-\def\@arabic#1{\dozenal{#1}}
+% \decimalcounter{<name>} exempts a counter that a package needs in plain
+% decimal digits (to build internal names or compare numbers); the
+% internal counters of algorithmicx are exempted here.
+\def\@arabic#1{%
+  \ifcsname dz@dec@\string#1\endcsname\number#1\else\dozenal{#1}\fi}
+\newcommand*\decimalcounter[1]{%
+  \global\expandafter\let
+    \csname dz@dec@\expandafter\string\csname c@#1\endcsname\endcsname\@empty}
+\decimalcounter{ALG@Lnr}\decimalcounter{ALG@blocknr}%
+\decimalcounter{ALG@tmpcounter}\decimalcounter{ALG@rem}%
+\decimalcounter{ALG@nested}\decimalcounter{ALG@storecount}%
 
-% Bibliography: numeric labels print in base 12 through \@arabic.
-% \bibitem still writes the decimal value to the .aux file; \bibcite wraps
-% it so that \cite converts it when printing.  Non-numeric labels such as
-% [Knu84] and the contents of the entries are left alone.
+% Bibliography: numeric labels print in base 12 through \@arabic.  The
+% .aux file keeps decimal values and the conversion happens when a
+% citation is printed: through \citenumfont with natbib, by patching the output
+% of the cite package, and otherwise by wrapping \bibcite.  Non-numeric
+% labels such as [Knu84] and the contents of the entries are left alone.
 \newcommand*\dz@citelabel[1]{%
   \if\relax\detokenize\expandafter{\romannumeral-0#1}\relax
     \dozenal{#1}\else#1\fi}
+% The cite package: the stored value is either the number or, with
+% hyperref, a link around the number.  Convert the number in both cases.
+\def\dz@citeout#1{%
+  \expandafter\expandafter\expandafter\dz@co\csname #1\endcsname\@nil}
+\def\dz@co#1#2\@nil{%
+  \ifx#1\hyper@@link \dz@coh#2\@nil \else \citeform{\dz@citelabel{#1#2}}\fi}
+\def\dz@coh[#1]#2#3#4\@nil{\hyper@@link[#1]{#2}{#3}{\citeform{\dz@citelabel{#4}}}}
 \def\dz@patchbibcite{%
-  \let\dz@bibcite\bibcite
-  \def\bibcite##1##2{\dz@bibcite{##1}{\dz@citelabel{##2}}}}
+  \@ifpackageloaded{natbib}%
+    {\def\citenumfont##1{\dz@citelabel{##1}}}%
+    {\@ifpackageloaded{cite}%
+      {\def\@cite@out##1{\dz@citeout{##1}}}%
+      {\let\dz@bibcite\bibcite
+       \def\bibcite##1##2{\dz@bibcite{##1}{\dz@citelabel{##2}}}}}}
 \ifdefined\AddToHook
   \AddToHook{begindocument/before}{\dz@patchbibcite}
 \else

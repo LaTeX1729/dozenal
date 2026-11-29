@@ -1,6 +1,6 @@
 %% xiimemoir.cls -- a dozenal (base 12) document class built on memoir
 %%
-%% PRELIMINARY VERSION 0.4
+%% PRELIMINARY VERSION 0.6
 %%
 %% Every arabic-numbered counter prints in base 12: pages, chapters,
 %% sections, equations, figures, tables, theorems, footnotes, enumerate
@@ -13,6 +13,9 @@
 %%   dozenalfonts   take the digits ten and eleven from Donald P. Goodman's
 %%                  `dozenal' package (designed glyphs in roman, bold and
 %%                  italic) instead of a rotated 2 and a reflected 3
+%%   unicodedigits  XeLaTeX and LuaLaTeX only: use the font's own turned
+%%                  digits (U+218A, U+218B) wherever the current font has
+%%                  them, and the drawn digits wherever it does not
 %%   bare           do not load the standard package set
 %%
 %% Standard package set (unless `bare'):
@@ -24,14 +27,17 @@
 %%   \X  \E              the digits ten and eleven, in text or math
 %%   \dozenal{<int>}     a decimal integer expression printed in base 12
 %%   \dozenalpage{<p>}   the same, but leaves roman page numbers alone
+%%   \decimalcounter{<c>} keep counter <c> in base 10 when printed with \arabic
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{xiimemoir}[2026/11/27 v0.4 dozenal class based on memoir (preliminary)]
+\ProvidesClass{xiimemoir}[2026/11/27 v0.6 dozenal class based on memoir (preliminary)]
 
 \newif\ifxii@goodman
 \newif\ifxii@bare
+\newif\ifxii@unicode
 \DeclareOption{dozenalfonts}{\xii@goodmantrue}
 \DeclareOption{bare}{\xii@baretrue}
+\DeclareOption{unicodedigits}{\xii@unicodetrue}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{memoir}}
 \ProcessOptions\relax
 \LoadClass{memoir}
@@ -91,6 +97,25 @@
   \newcommand*\xii@textE{\leavevmode\xii@acc{218B}{\xii@flip{3}}}
   \protected\def\X{\ifmmode\expandafter\xii@mathX\else\expandafter\xii@textX\fi}
   \protected\def\E{\ifmmode\expandafter\xii@mathE\else\expandafter\xii@textE\fi}
+  \ifxii@unicode
+    \ifnum0\ifdefined\XeTeXversion 1\fi\ifdefined\directlua 1\fi>\z@
+      % Use the real characters where the current font has them.  They
+      % copy and search correctly and need no rotation.  In math the
+      % upright text font is used at the size of the current math style.
+      \RequirePackage{amstext}
+      \let\xii@drawntextX\xii@textX
+      \let\xii@drawntextE\xii@textE
+      \renewcommand*\xii@textX{\leavevmode
+        \iffontchar\font"218A \char"218A \else\xii@drawntextX\fi}
+      \renewcommand*\xii@textE{\leavevmode
+        \iffontchar\font"218B \char"218B \else\xii@drawntextE\fi}
+      \renewcommand*\xii@mathX{{\text{\normalfont\xii@textX}}}
+      \renewcommand*\xii@mathE{{\text{\normalfont\xii@textE}}}
+    \else
+      \ClassWarningNoLine{xiimemoir}{Option `unicodedigits' needs XeLaTeX
+        or LuaLaTeX;\MessageBreak using the drawn digits instead}
+    \fi
+  \fi
 \fi
 \protected\def\xii@minus{\ifmmode -\else \textminus\fi}
 
@@ -118,18 +143,44 @@
 
 %% ====================================================================
 %% 3. Counters: every \arabic and \@arabic prints in base 12.
+%%
+%%    A few packages use \arabic to build internal names or to compare
+%%    numbers, which needs plain decimal digits.  \decimalcounter{<name>}
+%%    exempts a counter; the internal counters of algorithmicx are
+%%    exempted here.  (Its line numbers still print in base 12.)
 %% ====================================================================
-\def\@arabic#1{\dozenal{#1}}
+\def\@arabic#1{%
+  \ifcsname xii@dec@\string#1\endcsname\number#1\else\dozenal{#1}\fi}
+\newcommand*\decimalcounter[1]{%
+  \global\expandafter\let
+    \csname xii@dec@\expandafter\string\csname c@#1\endcsname\endcsname\@empty}
+\decimalcounter{ALG@Lnr}\decimalcounter{ALG@blocknr}%
+\decimalcounter{ALG@tmpcounter}\decimalcounter{ALG@rem}%
+\decimalcounter{ALG@nested}\decimalcounter{ALG@storecount}%
 
 %% Bibliography: the numeric labels [1], [2], ... are counters, so they
-%% print in base 12 through \@arabic.  \bibitem still writes the decimal
-%% value to the .aux file; \bibcite wraps it so that \cite converts it
-%% when printing.  Non-numeric labels such as [Knu84] are left alone, and
-%% so is everything inside the entries (years, volumes, pages).
+%% print in base 12 through \@arabic.  The .aux file keeps decimal values
+%% and the conversion happens when a citation is printed:
+%%   natbib         through \citenumfont (sorting and compressing work)
+%%   cite package   by patching its output (sorting and compressing work)
+%%   otherwise      by wrapping \bibcite
+%% Non-numeric labels such as [Knu84] are left alone, and so is everything
+%% inside the entries (years, volumes, pages).
 \newcommand*\xii@citelabel[1]{\dozenalpage{#1}}
+% The cite package: the stored value is either the number or, with
+% hyperref, a link around the number.  Convert the number in both cases.
+\def\xii@citeout#1{%
+  \expandafter\expandafter\expandafter\xii@co\csname #1\endcsname\@nil}
+\def\xii@co#1#2\@nil{%
+  \ifx#1\hyper@@link \xii@coh#2\@nil \else \citeform{\dozenalpage{#1#2}}\fi}
+\def\xii@coh[#1]#2#3#4\@nil{\hyper@@link[#1]{#2}{#3}{\citeform{\dozenalpage{#4}}}}
 \AddToHook{begindocument/before}{%
-  \let\xii@bibcite\bibcite
-  \def\bibcite#1#2{\xii@bibcite{#1}{\xii@citelabel{#2}}}}
+  \@ifpackageloaded{natbib}%
+    {\def\citenumfont#1{\dozenalpage{#1}}}%
+    {\@ifpackageloaded{cite}%
+      {\def\@cite@out#1{\xii@citeout{#1}}}%
+      {\let\xii@bibcite\bibcite
+       \def\bibcite#1#2{\xii@bibcite{#1}{\xii@citelabel{#2}}}}}}
 
 %% ====================================================================
 %% 4. Index: makeindex cannot parse dozenal page numbers, so arabic pages
