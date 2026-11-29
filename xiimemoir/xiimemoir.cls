@@ -1,6 +1,6 @@
 %% xiimemoir.cls -- a dozenal (base 12) document class built on memoir
 %%
-%% PRELIMINARY VERSION 0.4
+%% PRELIMINARY VERSION 0.5
 %%
 %% Every arabic-numbered counter prints in base 12: pages, chapters,
 %% sections, equations, figures, tables, theorems, footnotes, enumerate
@@ -24,9 +24,10 @@
 %%   \X  \E              the digits ten and eleven, in text or math
 %%   \dozenal{<int>}     a decimal integer expression printed in base 12
 %%   \dozenalpage{<p>}   the same, but leaves roman page numbers alone
+%%   \decimalcounter{<c>} keep counter <c> in base 10 when printed with \arabic
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{xiimemoir}[2026/11/27 v0.4 dozenal class based on memoir (preliminary)]
+\ProvidesClass{xiimemoir}[2026/11/27 v0.5 dozenal class based on memoir (preliminary)]
 
 \newif\ifxii@goodman
 \newif\ifxii@bare
@@ -118,18 +119,44 @@
 
 %% ====================================================================
 %% 3. Counters: every \arabic and \@arabic prints in base 12.
+%%
+%%    A few packages use \arabic to build internal names or to compare
+%%    numbers, which needs plain decimal digits.  \decimalcounter{<name>}
+%%    exempts a counter; the internal counters of algorithmicx are
+%%    exempted here.  (Its line numbers still print in base 12.)
 %% ====================================================================
-\def\@arabic#1{\dozenal{#1}}
+\def\@arabic#1{%
+  \ifcsname xii@dec@\string#1\endcsname\number#1\else\dozenal{#1}\fi}
+\newcommand*\decimalcounter[1]{%
+  \global\expandafter\let
+    \csname xii@dec@\expandafter\string\csname c@#1\endcsname\endcsname\@empty}
+\decimalcounter{ALG@Lnr}\decimalcounter{ALG@blocknr}%
+\decimalcounter{ALG@tmpcounter}\decimalcounter{ALG@rem}%
+\decimalcounter{ALG@nested}\decimalcounter{ALG@storecount}%
 
 %% Bibliography: the numeric labels [1], [2], ... are counters, so they
-%% print in base 12 through \@arabic.  \bibitem still writes the decimal
-%% value to the .aux file; \bibcite wraps it so that \cite converts it
-%% when printing.  Non-numeric labels such as [Knu84] are left alone, and
-%% so is everything inside the entries (years, volumes, pages).
+%% print in base 12 through \@arabic.  The .aux file keeps decimal values
+%% and the conversion happens when a citation is printed:
+%%   natbib         through \citenumfont (sorting and compressing work)
+%%   cite package   by patching its output (sorting and compressing work)
+%%   otherwise      by wrapping \bibcite
+%% Non-numeric labels such as [Knu84] are left alone, and so is everything
+%% inside the entries (years, volumes, pages).
 \newcommand*\xii@citelabel[1]{\dozenalpage{#1}}
+% The cite package: the stored value is either the number or, with
+% hyperref, a link around the number.  Convert the number in both cases.
+\def\xii@citeout#1{%
+  \expandafter\expandafter\expandafter\xii@co\csname #1\endcsname\@nil}
+\def\xii@co#1#2\@nil{%
+  \ifx#1\hyper@@link \xii@coh#2\@nil \else \citeform{\dozenalpage{#1#2}}\fi}
+\def\xii@coh[#1]#2#3#4\@nil{\hyper@@link[#1]{#2}{#3}{\citeform{\dozenalpage{#4}}}}
 \AddToHook{begindocument/before}{%
-  \let\xii@bibcite\bibcite
-  \def\bibcite#1#2{\xii@bibcite{#1}{\xii@citelabel{#2}}}}
+  \@ifpackageloaded{natbib}%
+    {\def\citenumfont#1{\dozenalpage{#1}}}%
+    {\@ifpackageloaded{cite}%
+      {\def\@cite@out#1{\xii@citeout{#1}}}%
+      {\let\xii@bibcite\bibcite
+       \def\bibcite#1#2{\xii@bibcite{#1}{\xii@citelabel{#2}}}}}}
 
 %% ====================================================================
 %% 4. Index: makeindex cannot parse dozenal page numbers, so arabic pages

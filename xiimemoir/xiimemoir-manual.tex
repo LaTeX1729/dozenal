@@ -1,7 +1,8 @@
-% xiimemoir-test.tex -- shows each feature of xiimemoir.cls as the
-% commands typed (verbatim) followed by what they produce.
+% xiimemoir-manual.tex -- the user manual for xiimemoir.cls.  It shows
+% each feature as the commands typed (verbatim) followed by what they
+% produce, so it is also the test document for the class.
 %
-% Build:  pdflatex, pdflatex, makeindex xiimemoir-test.idx, pdflatex
+% Build:  pdflatex, pdflatex, makeindex xiimemoir-manual.idx, pdflatex
 \documentclass[11pt,oneside]{xiimemoir}
 \makeindex
 
@@ -22,7 +23,7 @@
   listing file={\jobname.demo}, listing options={style=demo},
   before={\input{\jobname.demo}\par}}
 
-\title{The \texttt{xiimemoir} Class: A Test Document}
+\title{The \texttt{xiimemoir} Class\\[1ex]\large User Manual}
 \author{}
 \date{\today}
 
@@ -31,7 +32,11 @@
 \maketitle
 \tableofcontents*
 
-\chapter{About this document}
+\chapter{About this manual}
+\texttt{xiimemoir} is a document class, built on \textsf{memoir}, that
+prints every arabic-numbered counter in base twelve. This manual is
+written with the class and doubles as its test document.
+
 Each box shows the commands exactly as typed. The result follows, either
 in the lower part of the box or directly below it. Counters are set to
 nine or ten beforehand wherever that is needed to make the digits ten and
@@ -168,9 +173,110 @@ An entry.\index{digits}\index{range|(}
 The next page.\index{range|)}\index{digits}
 \end{rundemo}
 
+\chapter{Packages}\label{ch:packages}
+\setlength{\emergencystretch}{4em}% long package names and verbatim words
+This chapter lists the packages that are part of the class, the major
+packages that have been compiled with it, and the ones that do not work.
+``Compiled with it'' means a small document using the package was run
+through pdf\LaTeX\ with this class, finished without errors, and showed
+its counters in base twelve where the package prints any.
+
+\section{Loaded by the class}
+These are loaded for you. Do not load them again with different options;
+pass options with \verb|\PassOptionsToPackage| before
+\verb|\documentclass| if you need to.
+\begin{description}
+\item[\textsf{memoir}] The underlying class. All its options and commands
+  are available.
+\item[\textsf{etoolbox}] Used for the index patch.
+\item[\textsf{graphicx}, \textsf{accsupp}] Draw and tag the default
+  digits. Not loaded with the \texttt{dozenalfonts} option.
+\item[\textsf{dozenal}] Loaded only with the \texttt{dozenalfonts}
+  option, for its digit fonts. Its own counter conversion is switched off.
+\item[\textsf{amsmath}, \textsf{amssymb}] Mathematics.
+\item[\textsf{xcolor}] Colours for the house styles.
+\item[\textsf{listings}] Code listings and the \texttt{code} environment.
+\item[\textsf{tcolorbox}] Boxes: \texttt{code} and \texttt{notebox}.
+\item[\textsf{hyperref}] Links for contents, references, citations and
+  the index.
+\item[\textsf{ntheorem}] The theorem environments.
+\end{description}
+With the \texttt{bare} option only the first four entries apply.
+
+\section{Compiled with the class}
+\begin{description}
+\item[Lists and floats] \textsf{enumitem} (custom labels, \texttt{start},
+  \texttt{resume}), \textsf{caption}, \textsf{subcaption},
+  \textsf{subfig}, \textsf{float}, \textsf{wrapfig}, \textsf{longtable},
+  \textsf{booktabs}, and \textsf{memoir}'s own subfloats.
+\item[Mathematics] \textsf{mathtools} (including \texttt{subequations}),
+  \textsf{bm}, \textsf{physics}, \textsf{cancel}, \textsf{nicematrix},
+  \textsf{mhchem}.
+\item[Tables and layout] \textsf{array}, \textsf{tabularx},
+  \textsf{tabularray}, \textsf{multicol}, \textsf{geometry},
+  \textsf{microtype}, \textsf{babel} (English), \textsf{fontenc} with T1
+  and \textsf{lmodern}.
+\item[Graphics] \textsf{tikz}, \textsf{pgfplots}, \textsf{pdfpages}.
+\item[Code and line numbers] \textsf{fancyvrb}, \textsf{lineno},
+  \textsf{algorithm2e}, and \textsf{algorithm} with
+  \textsf{algpseudocode} (\textsf{algorithmicx}). Line numbers and
+  algorithm numbers are in base twelve.
+\item[Citations] \textsf{natbib} in numeric mode, with and without
+  \texttt{sort\&compress}, and in author--year mode; the \textsf{cite}
+  package. Sorting and compressing work: twelve entries cited as 2, 10,
+  11, 12 print as [2, \X--10].
+\item[References and notes] \textsf{varioref}, \textsf{bookmark},
+  \textsf{footmisc}, \textsf{todonotes}, \textsf{xurl},
+  \textsf{csquotes}, and \textsf{cleveref} for references to a single
+  label.
+\item[Theorems without \textsf{ntheorem}] \textsf{amsthm} with
+  \textsf{thmtools}, using the \texttt{bare} option.
+\item[Fonts] \textsf{fontspec} with \textsf{unicode-math} under
+  XeLaTeX.
+\end{description}
+
+\section{Numbers these packages print themselves}
+Some packages typeset numbers that are data, not counters. They stay in
+base ten, which fits the rule that only counters are converted:
+\textsf{siunitx} (\verb|\num|, \verb|\qty|), the axis labels of
+\textsf{pgfplots}, and the contents of listings.
+
+\section{Not compatible}
+\begin{description}
+\item[\textsf{cleveref} with several labels] \verb|\cref{a,b}| stops
+  with an error. Use one label per \verb|\cref|.
+\item[\textsf{imakeidx}] It replaces \textsf{memoir}'s index commands, so
+  the class's index support does not apply and the page numbers reach
+  \textsf{makeindex} with dozenal digits in them. Use \textsf{memoir}'s
+  own \verb|\makeindex| and \verb|\printindex|.
+\item[\textsf{glossaries} page lists] The page numbers are written to
+  the glossary file with dozenal digits in them, which
+  \textsf{makeindex} is expected to reject. Running
+  \texttt{makeglossaries} was not tried.
+\item[\textsf{titlesec}, \textsf{fancyhdr}] \textsf{memoir} replaces
+  both and advises against loading them. Not tried.
+\end{description}
+
+\section{Not tried}
+\textsf{biblatex}, \textsf{xindy}, \textsf{minted}, and
+\textsf{fontspec} under Lua\LaTeX\ (the fonts could not be loaded in the
+test installation, which is unrelated to the class).
+
+\section{Keeping a counter in base ten}
+A package may use \verb|\arabic| to build internal names or to compare
+numbers, and then needs plain decimal digits. \verb|\decimalcounter|
+exempts a counter by name. The class already does this for the internal
+counters of \textsf{algorithmicx}.
+
+\begin{demo}
+\newcounter{model}\setcounter{model}{2026}
+\newcounter{item}\setcounter{item}{2026}
+\decimalcounter{model}
+Model \arabic{model}, item \arabic{item}.
+\end{demo}
+
 \chapter{Limitations}\label{ch:limits}
-\setlength{\emergencystretch}{4em}% long verbatim words in this chapter
-This is version 0.4, a preliminary version. The points below are what is
+This is version 0.5, a preliminary version. The points below are what is
 known not to work, what works only in part, and what has not been tried.
 
 \section{What is converted and what is not}
@@ -196,11 +302,8 @@ known not to work, what works only in part, and what has not been tried.
   once, such as \verb|\cref{a,b,c}|, stops with an error, because
   \textsf{cleveref} sorts the labels using the printed number. A
   reference to a single label works.
-\item[Sorted and compressed citations.] \textsf{natbib} and the
-  \textsf{cite} package turn [3, 4, 5] into [3--5] by arithmetic on the
-  citation numbers. Neither has been tried with this class and both are
-  expected to need a patch.
-\item[\textsf{biblatex}.] Not tried.
+\item[\textsf{biblatex}.] Not tried. \textsf{natbib} and the
+  \textsf{cite} package are supported; see Chapter~\ref{ch:packages}.
 \item[Bibliography entries.] Years, volumes and page ranges inside an
   entry stay in base ten, by design. So does the sample label in
   \verb|\begin{thebibliography}{99}|, which only sets a width.
@@ -218,8 +321,9 @@ known not to work, what works only in part, and what has not been tried.
   \verb|\thepage| is redefined, for example with a chapter prefix, the
   page goes into the index file with the dozenal digits in it and
   \textsf{makeindex} rejects the entry.
-\item[Other index tools.] \textsf{xindy}, \textsf{imakeidx} and
-  \textsf{glossaries} have not been tried.
+\item[Other index tools.] \textsf{imakeidx} and \textsf{glossaries}
+  page lists do not work; see Chapter~\ref{ch:packages}. \textsf{xindy}
+  has not been tried.
 \end{description}
 
 \section{The digits}
@@ -248,11 +352,10 @@ known not to work, what works only in part, and what has not been tried.
 \item[Packages that \textsf{memoir} replaces.] \textsf{titlesec} and
   \textsf{fancyhdr} should not be loaded; use \textsf{memoir}'s own
   commands for headings and page styles.
-\item[Not tried with this class.] \textsf{thmtools},
-  \textsf{algorithm2e}, \textsf{algorithmicx}, \textsf{lineno},
-  \textsf{enumitem}, \textsf{caption} and \textsf{subcaption}. The last
-  four did work with the standalone preamble on the \textsf{article}
-  class.
+\item[Packages that use \texttt{\textbackslash arabic} internally.] A
+  package that builds names or compares numbers with \verb|\arabic| fails
+  until its counters are exempted with \verb|\decimalcounter|. Only
+  \textsf{algorithmicx} is known to need this, and the class handles it.
 \item[Other document classes.] The class is \textsf{memoir} only. For a
   journal's class use \texttt{dozenal-preamble.tex}, which carries the
   same counter conversion without the house styles or the index support.

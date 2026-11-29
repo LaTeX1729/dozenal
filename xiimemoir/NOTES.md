@@ -1,27 +1,27 @@
 # xiimemoir — working notes
 
 `xiimemoir.cls` is a dozenal (base 12) document class built on `memoir`.
-This file records where version 0.4 stands so that work can resume from
+This file records where version 0.5 stands so that work can resume from
 the repository alone.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `xiimemoir/xiimemoir.cls` | the class, version 0.4 (preliminary) |
-| `xiimemoir/xiimemoir-test.tex` | test document exercising every feature |
+| `xiimemoir/xiimemoir.cls` | the class, version 0.5 (preliminary) |
+| `xiimemoir/xiimemoir-manual.tex` | the user manual; also the test document exercising every feature |
 | `preamble/dozenal-preamble.tex` | the same counter engine as a standalone preamble, for documents that cannot use the class (for example journal submissions) |
 | `preamble/dozenal-test.tex` | test document for the preamble (article class) |
 | `dozenal/` | unmodified CTAN `dozenal` package v7.2 by Donald P. Goodman (LPPL) |
 
 ## Building
 
-    pdflatex xiimemoir-test
-    pdflatex xiimemoir-test
-    makeindex xiimemoir-test.idx
-    pdflatex xiimemoir-test
+    pdflatex xiimemoir-manual
+    pdflatex xiimemoir-manual
+    makeindex xiimemoir-manual.idx
+    pdflatex xiimemoir-manual
 
-Version 0.4 compiles with no errors under pdflatex, lualatex and xelatex
+Version 0.5 compiles with no errors under pdflatex, lualatex and xelatex
 on TeX Live 2023. It has not yet been tried on MiKTeX.
 
 ## How it works
@@ -37,10 +37,15 @@ on TeX Live 2023. It has not yet been tried on MiKTeX.
 - `\@arabic` is redefined to print in base 12, which converts every
   counter printed with `\arabic`.
 - Bibliography: numeric labels and `\cite` numbers print in base 12.
-  The `.aux` file still holds decimal values; `\bibcite` is wrapped so
-  the conversion happens when a citation is printed. Non-numeric labels
-  such as [Knu84] and the contents of entries stay as written. Tested
-  with a hand-written `thebibliography` and with BibTeX style `plain`.
+  The `.aux` file still holds decimal values and the conversion happens
+  when a citation is printed: through `\citenumfont` with natbib, by
+  patching `\@cite@out` with the cite package (which also handles the
+  link hyperref puts around the number), and otherwise by wrapping
+  `\bibcite`. Sorting and compressing work with natbib and cite.
+- `\decimalcounter{name}` exempts a counter from conversion, for
+  packages that use `\arabic` to build internal names or compare
+  numbers. The internal counters of algorithmicx are exempted by the
+  class.
 - `\dozenal{<integer expression>}` converts a typed number.
 - Index: arabic page numbers are written to the `.idx` file in decimal so
   that makeindex can sort them, then converted and hyperlinked when the
@@ -70,16 +75,29 @@ PDF bookmarks and page anchors use plain X and E for the two digits.
 - **cleveref** is not loaded. References to several labels at once, as in
   `\cref{a,b,c}`, fail because cleveref sorts using the printed number.
   Single references work. Needs a patch so cleveref reads counter values.
-- **natbib and the cite package** are untested with dozenal citations.
-  Sorting or compressing citations ([3-5]) does arithmetic on the
-  numbers and will need a patch. **biblatex** is untested as well.
+- **biblatex** is untested (not installed in the test environment).
+- **imakeidx and glossaries page lists** write dozenal digits to the
+  index file, which makeindex rejects.
 - **Index entries with their own formatting**, such as
   `\index{x|textbf}`, show decimal page numbers.
 - **Anything that does arithmetic on `\thepage`** instead of
   `\value{page}` breaks from page ten onwards.
 - **House styles** (colours, theorem fonts, box look) are first guesses.
-- **Not yet tested with the class:** thmtools, algorithm2e, algorithmicx,
-  glossaries, imakeidx, biblatex.
+- **Not yet tested:** biblatex, xindy, minted, fontspec under LuaLaTeX.
+
+## Package compatibility tests
+
+Version 0.5 was compiled with each of these in a small document, with no
+errors and with labels checked in the `.aux` file where the package
+prints a counter: enumitem, caption, subcaption, subfig, float, wrapfig,
+longtable, booktabs, mathtools, bm, physics, cancel, nicematrix, mhchem,
+array, tabularx, tabularray, multicol, geometry, microtype, babel
+(English), fontenc T1, lmodern, tikz, pgfplots, pdfpages, siunitx,
+fancyvrb, lineno, algorithm2e, algorithm + algpseudocode, natbib
+(numbers, sort&compress, author-year), cite (with and without hyperref),
+varioref, bookmark, footmisc, todonotes, xurl, csquotes, cleveref
+(single label), amsthm + thmtools (with `bare`), fontspec + unicode-math
+(XeLaTeX). The manual's Packages chapter lists the same set.
 
 ## Licences
 
