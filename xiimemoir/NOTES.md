@@ -22,7 +22,10 @@ the repository alone.
     pdflatex xiimemoir-manual
 
 Version 0.7 compiles with no errors under pdflatex, lualatex and xelatex
-on TeX Live 2023. It has not yet been tried on MiKTeX.
+on TeX Live 2023. On MiKTeX (December 2026) the class built the book in
+the `duodecimal-book` repository with pdflatex and makeindex, without
+errors. The manual itself, lualatex and xelatex have not yet been tried
+on MiKTeX.
 
 ## How it works
 
