@@ -10,7 +10,7 @@ The digits ten and eleven are written `\X` and `\E`. By default they are
 drawn as a rotated 2 and a reflected 3 (the shapes of the Unicode turned
 digits ↊ and ↋).
 
-**Status:** version 0.6, preliminary. It compiles cleanly with pdfLaTeX,
+**Status:** version 0.7, preliminary. It compiles cleanly with pdfLaTeX,
 LuaLaTeX and XeLaTeX on TeX Live 2023 and has not yet been tried on
 MiKTeX.
 

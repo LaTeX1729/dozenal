@@ -1,14 +1,14 @@
 # xiimemoir — working notes
 
 `xiimemoir.cls` is a dozenal (base 12) document class built on `memoir`.
-This file records where version 0.6 stands so that work can resume from
+This file records where version 0.7 stands so that work can resume from
 the repository alone.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `xiimemoir/xiimemoir.cls` | the class, version 0.6 (preliminary) |
+| `xiimemoir/xiimemoir.cls` | the class, version 0.7 (preliminary) |
 | `xiimemoir/xiimemoir-manual.tex` | the user manual; also the test document exercising every feature |
 | `preamble/dozenal-preamble.tex` | the same counter engine as a standalone preamble, for documents that cannot use the class (for example journal submissions) |
 | `preamble/dozenal-test.tex` | test document for the preamble (article class) |
@@ -21,7 +21,7 @@ the repository alone.
     makeindex xiimemoir-manual.idx
     pdflatex xiimemoir-manual
 
-Version 0.6 compiles with no errors under pdflatex, lualatex and xelatex
+Version 0.7 compiles with no errors under pdflatex, lualatex and xelatex
 on TeX Live 2023. It has not yet been tried on MiKTeX.
 
 ## How it works
@@ -34,6 +34,16 @@ on TeX Live 2023. It has not yet been tried on MiKTeX.
 - In italic and slanted text both digits lean the same way as the font:
   the reflected 3 is sheared by twice the font's slant, and the rotated
   2 is shifted sideways so that its spacing stays even.
+- The rotated 2 is also placed vertically (since version 0.7). Rotating
+  a box about its centre uses the height in the font metrics, which in
+  T1 Latin Modern is about 0.4pt less than the ink, so the digit used to
+  dip below the baseline. It is now raised so that its round end
+  overshoots the baseline by the same amount as the bottom of a 0. The
+  top of the turned digit is set at a multiple of the font's x-height,
+  measured on Latin Modern: 1.498 for medium roman, italic and small
+  caps at every size, 1.45 for bold, 1.48 for sans serif and 1.42 for
+  typewriter. Another typeface may need its own constants; they are in
+  `\xii@setfac` and `\xii@mX`.
 - `\@arabic` is redefined to print in base 12, which converts every
   counter printed with `\arabic`.
 - Bibliography: numeric labels and `\cite` numbers print in base 12.
