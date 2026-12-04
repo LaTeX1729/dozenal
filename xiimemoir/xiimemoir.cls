@@ -1,6 +1,6 @@
 %% xiimemoir.cls -- a dozenal (base 12) document class built on memoir
 %%
-%% PRELIMINARY VERSION 0.6
+%% PRELIMINARY VERSION 0.7
 %%
 %% Every arabic-numbered counter prints in base 12: pages, chapters,
 %% sections, equations, figures, tables, theorems, footnotes, enumerate
@@ -30,7 +30,7 @@
 %%   \decimalcounter{<c>} keep counter <c> in base 10 when printed with \arabic
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{xiimemoir}[2026/11/27 v0.6 dozenal class based on memoir (preliminary)]
+\ProvidesClass{xiimemoir}[2026/12/04 v0.7 dozenal class based on memoir (preliminary)]
 
 \newif\ifxii@goodman
 \newif\ifxii@bare
@@ -61,6 +61,28 @@
   \newcommand*\xii@acc[2]{%
     \BeginAccSupp{method=hex,unicode,ActualText=#1}#2\EndAccSupp{}}
   \newcommand*\xii@turn[1]{\rotatebox[origin=c]{180}{#1}}
+  % Vertical placement of the turned 2.  Turning a box about its centre
+  % uses the box height from the font metrics, which is not the height of
+  % the ink (in T1 Latin Modern the metric is about 0.4pt short), so the
+  % turned digit would dip below the baseline.  The ink of a lining 2 runs
+  % from the baseline to a top that overshoots like a round letter.  Turned
+  % correctly, the round end should overshoot the baseline by the same
+  % amount as the bottom of a 0.  Measured on Latin Modern, that puts the
+  % top of the turned digit at a fixed multiple of the x-height:
+  % 1.498 (medium roman, italic, small caps, all sizes), 1.45 (bold),
+  % 1.48 (sans serif), 1.42 (typewriter).  The box depth enters because
+  % XeTeX reports the true depth of a glyph with a round base, and the
+  % rotation is about the centre of height plus depth.
+  % \xii@raised{<dimen>}{<box>} raises without changing the line's depth.
+  \newcommand*\xii@raised[2]{%
+    \setbox\tw@\hbox{\raise#1\hbox{#2}}\dp\tw@\z@\box\tw@}
+  \newcommand*\xii@setfac{%
+    \edef\reserved@a{\ttdefault}\edef\reserved@b{\sfdefault}%
+    \def\xii@fac{1.498}%
+    \ifx\f@family\reserved@b\def\xii@fac{1.48}\fi
+    \if b\expandafter\@car\f@series\@nil\def\xii@fac{1.45}\fi
+    \ifx\f@family\reserved@a\def\xii@fac{1.42}\fi}
+  \def\xii@boldname{bold}
   % A reflected italic 3 leans the wrong way.  Shearing it by twice the
   % font's slant restores the lean while keeping the italic design.
   \newcommand*\xii@shear[2]{%
@@ -84,7 +106,15 @@
     \else
       \xii@shear{\strip@pt\dimexpr2\fontdimen\@ne\font\relax}{\reflectbox{#1}}%
     \fi}
-  \newcommand*\xii@mX[2]{\xii@acc{218A}{\xii@turn{$\m@th#1 2$}}}
+  \newcommand*\xii@mX[2]{\xii@acc{218A}{%
+    \setbox\z@\hbox{$\m@th#1 2$}%
+    \let\xii@mf\textfont
+    \ifx#1\scriptstyle\let\xii@mf\scriptfont\fi
+    \ifx#1\scriptscriptstyle\let\xii@mf\scriptscriptfont\fi
+    \def\xii@fac{1.498}%
+    \ifx\math@version\xii@boldname\def\xii@fac{1.45}\fi
+    \dimen@ii=\dimexpr\xii@fac\fontdimen5\xii@mf\z@-\ht\z@+\dp\z@\relax
+    \xii@raised{\dimen@ii}{\xii@turn{\box\z@}}}}
   \newcommand*\xii@mE[2]{\xii@acc{218B}{\reflectbox{$\m@th#1 3$}}}
   \newcommand*\xii@mathX{{\mathpalette\xii@mX\relax}}
   \newcommand*\xii@mathE{{\mathpalette\xii@mE\relax}}
@@ -93,7 +123,9 @@
   \newcommand*\xii@textX{\leavevmode\xii@acc{218A}{%
     \setbox\z@\hbox{2}%
     \dimen@=\strip@pt\fontdimen\@ne\font\ht\z@
-    \kern\dimen@\xii@turn{\box\z@}\kern-\dimen@}}
+    \xii@setfac
+    \dimen@ii=\dimexpr\xii@fac\fontdimen5\font-\ht\z@+\dp\z@\relax
+    \kern\dimen@\xii@raised{\dimen@ii}{\xii@turn{\box\z@}}\kern-\dimen@}}
   \newcommand*\xii@textE{\leavevmode\xii@acc{218B}{\xii@flip{3}}}
   \protected\def\X{\ifmmode\expandafter\xii@mathX\else\expandafter\xii@textX\fi}
   \protected\def\E{\ifmmode\expandafter\xii@mathE\else\expandafter\xii@textE\fi}
