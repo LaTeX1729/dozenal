@@ -11,8 +11,10 @@ drawn as a rotated 2 and a reflected 3 (the shapes of the Unicode turned
 digits ↊ and ↋).
 
 **Status:** version 0.7, preliminary. It compiles cleanly with pdfLaTeX,
-LuaLaTeX and XeLaTeX on TeX Live 2023 and has not yet been tried on
-MiKTeX.
+LuaLaTeX and XeLaTeX on TeX Live 2023. On MiKTeX the manual compiles
+with pdfLaTeX, and the class has built a book of about a hundred pages
+(the `duodecimal-book` repository) without errors; LuaLaTeX and XeLaTeX
+have not yet been tried there.
 
 ## Quick start
 
