@@ -10,7 +10,7 @@ The digits ten and eleven are written `\X` and `\E`. By default they are
 drawn as a rotated 2 and a reflected 3 (the shapes of the Unicode turned
 digits ↊ and ↋).
 
-**Status:** version 0.7, preliminary. It compiles cleanly with pdfLaTeX,
+**Status:** version 0.8, preliminary. It compiles cleanly with pdfLaTeX,
 LuaLaTeX and XeLaTeX on TeX Live 2023. On MiKTeX the manual compiles
 with pdfLaTeX, and the class has built a book of about a hundred pages
 (the `duodecimal-book` repository) without errors; LuaLaTeX and XeLaTeX
@@ -70,7 +70,7 @@ everything else is in base twelve.
 ## Standard package set
 
 Unless `bare` is given, the class loads amsmath, amssymb, xcolor,
-listings, tcolorbox, hyperref and ntheorem, and defines:
+listings, longtable, tcolorbox, hyperref and ntheorem, and defines:
 
 - `theorem`, `lemma`, `proposition`, `corollary`, `definition`,
   `example`, `remark` — one shared counter, numbered within chapters
@@ -93,7 +93,7 @@ where the package prints any:
 
 | Area | Packages |
 |---|---|
-| Lists and floats | enumitem, caption, subcaption, subfig, float, wrapfig, longtable, booktabs |
+| Lists and floats | enumitem, caption, subcaption, subfig, float, wrapfig, booktabs |
 | Mathematics | mathtools, bm, physics, cancel, nicematrix, mhchem |
 | Tables and layout | array, tabularx, tabularray, multicol, geometry, microtype, babel (English), fontenc T1 with lmodern |
 | Graphics | tikz, pgfplots, pdfpages |

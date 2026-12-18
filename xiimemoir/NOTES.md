@@ -1,14 +1,14 @@
 # xiimemoir — working notes
 
 `xiimemoir.cls` is a dozenal (base 12) document class built on `memoir`.
-This file records where version 0.7 stands so that work can resume from
+This file records where version 0.8 stands so that work can resume from
 the repository alone.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `xiimemoir/xiimemoir.cls` | the class, version 0.7 (preliminary) |
+| `xiimemoir/xiimemoir.cls` | the class, version 0.8 (preliminary) |
 | `xiimemoir/xiimemoir-manual.tex` | the user manual; also the test document exercising every feature |
 | `preamble/dozenal-preamble.tex` | the same counter engine as a standalone preamble, for documents that cannot use the class (for example journal submissions) |
 | `preamble/dozenal-test.tex` | test document for the preamble (article class) |
@@ -21,11 +21,14 @@ the repository alone.
     makeindex xiimemoir-manual.idx
     pdflatex xiimemoir-manual
 
-Version 0.7 compiles with no errors under pdflatex, lualatex and xelatex
+Version 0.8 compiles with no errors under pdflatex, lualatex and xelatex
 on TeX Live 2023. On MiKTeX (December 2026) the manual compiles with
 pdflatex, and the class built the book in the `duodecimal-book`
 repository with pdflatex and makeindex, without errors. lualatex and
 xelatex have not yet been tried on MiKTeX.
+
+Version 0.8 differs from 0.7 only in loading longtable. The MiKTeX runs
+above were made with 0.7; 0.8 has not yet been tried there.
 
 ## How it works
 

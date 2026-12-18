@@ -30,7 +30,7 @@
 %%   \decimalcounter{<c>} keep counter <c> in base 10 when printed with \arabic
 %%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{xiimemoir}[2026/12/04 v0.7 dozenal class based on memoir (preliminary)]
+\ProvidesClass{xiimemoir}[2026/12/18 v0.8 dozenal class based on memoir (preliminary)]
 
 \newif\ifxii@goodman
 \newif\ifxii@bare
@@ -264,6 +264,7 @@
 \RequirePackage{amssymb}
 \RequirePackage{xcolor}
 \RequirePackage{listings}
+\RequirePackage{longtable}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage[hidelinks,bookmarksnumbered,linktoc=all]{hyperref}
 \RequirePackage[amsmath,thmmarks,hyperref]{ntheorem}
